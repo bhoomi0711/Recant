@@ -101,7 +101,7 @@ python3.13 -m venv .venv
 ```
 
 ```sh
-.venv/bin/python -m pytest               # about 12 seconds
+.venv/bin/python -m pytest               # about 20 seconds
 .venv/bin/python -m recant.benchmark     # rewrites benchmark/rules.json
 .venv/bin/python tests/browser_check.py http://127.0.0.1:8000    # needs Google Chrome
 ```

@@ -9,7 +9,7 @@ const EXAMPLES = [
 const STATUS = { w: "waiting", g: "not affected", a: "in progress", r: "put right", h: "needs a person", k: "was paid too much, keeps it", n: "no action taken" };
 const MODES = { rules: "Rules only, no AI model connected", saved: "Rules first, then saved AI model answers", live: "Rules first, then live AI models" };
 const $ = (id) => document.getElementById(id);
-const state = { workspace: null, incident: null, after: 0, squares: "", refs: [], selected: null, feed: [], timer: null, misses: 0, killedAt: null, urgent: [], tally: { payments: 0, cents: 0, repeated: 0 }, finished: false };
+const state = { workspace: null, incident: null, after: 0, squares: "", refs: [], selected: null, feed: [], timer: null, misses: 0, killedAt: null, urgent: [], shown: null, tally: { payments: 0, cents: 0, repeated: 0 }, finished: false };
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -84,6 +84,7 @@ function showAsk() {
   clearTimeout(state.timer);
   $("repair").hidden = true;
   $("ask").hidden = false;
+  fit();
   scrollTo(0, 0);
 }
 
@@ -182,7 +183,7 @@ async function poll() {
   const incident = state.incident;
   let wait = 700;
   try {
-    const view = await api(here(`incidents/${incident}?after=${state.after}`));
+    const view = await api(here(`incidents/${incident}?after=${state.after}&selected=${state.selected ?? ""}`));
     if (incident !== state.incident || $("repair").hidden) return;
     if (state.misses > 2) notice("");
     state.misses = 0;
@@ -214,9 +215,8 @@ function draw(view) {
   drawFeed(view.events);
   drawWorker(view.worker, view.counts);
   drawResult(view.result, view.models);
-  const touched = view.events.some((e) => e.booking === state.selected);
   if (!state.selected && state.refs.length) select(state.refs.includes("KXTMR4") && /months/.test($("rule-wrong").textContent) ? "KXTMR4" : firstOfInterest());
-  else if (touched) loadCase();
+  else if (view.selected && view.selected.booking === state.selected && view.selected.version !== state.shown) loadCase();
 }
 
 function firstOfInterest() {
@@ -348,7 +348,7 @@ async function loadCase() {
   const ref = state.selected;
   try {
     const view = await api(here(`incidents/${state.incident}/cases/${ref}`));
-    if (ref === state.selected) drawCase(view);
+    if (ref === state.selected) { state.shown = view.version; drawCase(view); }
   } catch (error) { if (error.status === 410) explain(error); }
 }
 
@@ -422,7 +422,7 @@ $("examples").append(...EXAMPLES.slice(1).map(([title, text]) => {
 }));
 $("form").addEventListener("submit", investigate);
 
-const fit = () => { const box = $("complaint"); box.style.height = "auto"; box.style.height = `${box.scrollHeight + 2}px`; };
+const fit = () => { const box = $("complaint"); if (!box.offsetParent) return; box.style.height = "auto"; box.style.height = `${box.scrollHeight + 2}px`; };
 $("complaint").addEventListener("input", fit);
 addEventListener("resize", fit);
 document.fonts.ready.then(fit);

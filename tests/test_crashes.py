@@ -70,8 +70,8 @@ def test_sigkill_during_payments_then_resume(airline: Airline, template: Path, t
     assert airline.score(incident) == calm.score(incident)
 
 
-class DiesAfterPaying(Exception):
-    pass
+class DiesAfterPaying(BaseException):
+    """Stands in for the process dying, so nothing may catch it."""
 
 
 def test_a_crash_after_money_moves_but_before_the_checkpoint(airline: Airline, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -94,6 +94,23 @@ def test_a_crash_after_money_moves_but_before_the_checkpoint(airline: Airline, m
     assert airline.case(incident, ref).status == "repaired"
     result = airline.score(incident)
     assert (result.duplicate_payments, result.wrong_payments, result.missed) == (0, 0, 0)
+
+
+def test_one_broken_booking_does_not_stop_the_others(airline: Airline, monkeypatch: pytest.MonkeyPatch) -> None:
+    incident = airline.open("claim_deadline_months")
+    real_pay = ProviderClient.pay
+
+    def pay(self: ProviderClient, key: str, *args: object) -> object:
+        if ":KXTMR4:" in key:
+            raise RuntimeError("a bug nobody expected")
+        return real_pay(self, key, *args)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(ProviderClient, "pay", pay)
+    airline.run(incident)
+    broken = airline.case(incident, "KXTMR4")
+    assert broken.stage == "held" and "something unexpected" in broken.data["hold_reason"]
+    result = airline.score(incident)
+    assert result.repaired > 20 and result.missed == result.wrong_payments == 0
 
 
 def test_only_one_worker_holds_an_incident(airline: Airline) -> None:

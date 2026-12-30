@@ -77,6 +77,7 @@ def main() -> int:
         expect(page.locator("#status")).to_contain_text("was killed", timeout=20_000)
         page.wait_for_timeout(1500)
         at_kill = payments(page)
+        expect(page.locator("#case")).to_contain_text("Paid €277", timeout=5000)  # the open booking is up to date
         shot("5-killed")
         page.wait_for_timeout(1500)
         assert payments(page) == at_kill, "payments went on after the worker was killed"

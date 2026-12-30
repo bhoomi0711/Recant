@@ -24,5 +24,6 @@ class Pace:
     screening_seconds: float = 0.0
 
 
+DEMO_PACE = Pace(payment_seconds=0.33, screening_seconds=0.06)
 LEASE_SECONDS = 6.0
 HEARTBEAT_SECONDS = 1.5

@@ -81,6 +81,7 @@ def main() -> int:
         page.route("**/incidents/**", lambda route: route.fulfill(status=410, content_type="application/json", body=gone))
         expect(page.locator("#notice")).to_contain_text("expired", timeout=20_000)
         expect(page.locator("#ask")).to_be_visible()
+        assert page.locator("#complaint").bounding_box()["height"] > 90, "the complaint box collapsed"
         shot(page, "s7-expired")
         page.unroute("**/incidents/**")
         page.click("#investigate")

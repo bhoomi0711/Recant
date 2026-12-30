@@ -39,7 +39,8 @@ def rule(store: Store, incident: Incident) -> dict[str, Any]:
             "since": incident.started_at.isoformat()}
 
 
-def board(store: Store, provider: ProviderClient, workspace: Workspace, incident: Incident, after: int) -> dict[str, Any]:
+def board(store: Store, provider: ProviderClient, workspace: Workspace, incident: Incident, after: int,
+          selected: str = "") -> dict[str, Any]:
     rows = store.board(incident.id)
     squares = "".join(_SQUARE[status] for _, status, _ in rows)
     events = store.events(incident.id, after, limit=40)
@@ -52,6 +53,8 @@ def board(store: Store, provider: ProviderClient, workspace: Workspace, incident
         "models": store.usage(incident.id),
         "last_event": events[-1]["id"] if events else after,
     }
+    if selected:  # lets the page refresh the open booking exactly when it has changed
+        view["selected"] = {"booking": selected, "version": store.case_version(incident.id, selected)}
     if after == 0:
         view["refs"] = [ref for ref, _, _ in rows]
     try:
@@ -88,7 +91,7 @@ def case_view(store: Store, provider: ProviderClient, incident: Incident, case: 
         })
     record = provider.record(case.booking)
     view = {
-        "id": case.id, "booking": booking.ref, "passenger": booking.passenger, "stage": case.stage, "status": case.status,
+        "id": case.id, "booking": booking.ref, "passenger": booking.passenger, "stage": case.stage, "status": case.status, "version": case.version,
         "flight": {"from": booking.origin, "to": booking.destination, "date": flight.flight_date.isoformat(),
                    "km": flight.distance_km, "delay_minutes": flight.delay_minutes, "cancelled": flight.cancelled, "cause": booking.cause},
         "decisions": decisions, "due": euros(verdict["due_cents"]) if verdict else None,

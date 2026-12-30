@@ -18,7 +18,7 @@ from pathlib import Path
 from recant.demo.generate import build
 from recant.llm.setup import KEYS
 from recant.provider.client import ProviderClient
-from recant.settings import Pace
+from recant.settings import DEMO_PACE, Pace
 from recant.store import Store
 
 _ID = re.compile(r"[a-f0-9]{16}")
@@ -59,9 +59,12 @@ class Workspace:
 
 class Workspaces:
     def __init__(self, root: Path, template: Path | None = None, *, limit: int = 40, worker_limit: int = 4,
-                 pace: Pace = Pace(payment_seconds=0.33, screening_seconds=0.06)) -> None:
+                 pace: Pace = DEMO_PACE) -> None:
         self.root, self.limit, self.worker_limit, self.pace = root / "workspaces", limit, worker_limit, pace
         self.root.mkdir(parents=True, exist_ok=True)
+        for left in self.root.iterdir():  # nobody can reach a workspace from before a restart
+            if left.is_dir() and _ID.fullmatch(left.name):
+                shutil.rmtree(left, ignore_errors=True)
         self.models = root / "models.db"
         self.template = template or root / "template"
         if not (self.template / "answer_key.json").exists():

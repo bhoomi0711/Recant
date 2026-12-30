@@ -76,7 +76,7 @@ def _booking(rng: random.Random, used: set[str], flight: Flight, origin: str, de
     ref = ref or _ref(rng, used)
     used.add(ref)
     email = f"{passenger.lower().replace(' ', '.')}.{ref.lower()}@example.com"
-    cause = why or rng.choice(("storm", "air traffic control strike", "airport closed by snow") if flight.extraordinary else
+    cause = why or rng.choice(("storm", "air traffic control strike", "airport closed by fog") if flight.extraordinary else
                               ("technical fault", "crew shortage", "late incoming aircraft"))
     return Booking(ref, passenger, email, routes.city(origin), routes.city(destination), cause, flight)
 

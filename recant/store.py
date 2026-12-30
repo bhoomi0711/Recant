@@ -348,6 +348,10 @@ class Store:
             "SELECT booking, status, json_extract(data, '$.suspicious') AS suspicious FROM cases "
             "WHERE incident_id = ? ORDER BY id", (incident_id,))]
 
+    def case_version(self, incident_id: int, booking: str) -> int | None:
+        row = self.con.execute("SELECT version FROM cases WHERE incident_id = ? AND booking = ?", (incident_id, booking)).fetchone()
+        return row["version"] if row else None
+
     def case_for(self, incident_id: int, booking: str) -> Case:
         row = self.con.execute("SELECT * FROM cases WHERE incident_id = ? AND booking = ?", (incident_id, booking)).fetchone()
         if row is None:

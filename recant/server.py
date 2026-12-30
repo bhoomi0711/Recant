@@ -23,6 +23,7 @@ from recant.clock import DEMO_NOW
 from recant.llm import setup
 from recant.provider.client import ProviderUnavailable
 from recant.scoring import score
+from recant.settings import DEMO_PACE, Pace
 from recant.store import StaleCase
 from recant.workspaces import Busy, Expired, Workspaces
 
@@ -65,9 +66,9 @@ def problem(status: int, code: str, message: str) -> JSONResponse:
     return JSONResponse({"error": code, "message": message}, status_code=status)
 
 
-def create_app(root: Path, template: Path | None = None) -> FastAPI:
-    spaces = Workspaces(root, template)
-    requests, creations = RateLimit(12, 60), RateLimit(0.2, 8)
+def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE) -> FastAPI:
+    spaces = Workspaces(root, template, pace=pace)
+    requests, creations = RateLimit(20, 120), RateLimit(0.5, 12)
     results: dict[tuple[str, int, int], dict[str, Any]] = {}
 
     @asynccontextmanager
@@ -163,12 +164,12 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
             store.close()
 
     @app.get("/api/workspaces/{wid}/incidents/{iid}")
-    def watch(wid: str, iid: int, after: int = 0) -> dict[str, Any]:
+    def watch(wid: str, iid: int, after: int = 0, selected: str = "") -> dict[str, Any]:
         workspace = spaces.get(wid)
         store, provider = workspace.store(), spaces.provider(workspace)
         try:
             incident = store.incident(iid)
-            view = views.board(store, provider, workspace, incident, after)
+            view = views.board(store, provider, workspace, incident, after, selected)
             if after == 0:
                 view["rule"] = views.rule(store, incident)
             if incident.status == "finished":
@@ -198,6 +199,11 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
     @app.post("/api/workspaces/{wid}/incidents/{iid}/start")
     def start(wid: str, iid: int) -> dict[str, bool]:
         workspace = spaces.get(wid)
+        store = workspace.store()
+        try:
+            store.incident(iid)  # raises when there is no such incident
+        finally:
+            store.close()
         spaces.start_worker(workspace, iid)
         return {"started": True}
 

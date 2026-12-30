@@ -55,18 +55,28 @@ class Pipeline:
     def _pass(self, ctx: Context) -> None:
         doubtful = self._screen(ctx, self._at("traced"))
         for case in doubtful:
-            self._commit(case, reader.read(ctx, case))
+            self._commit(case, self._safely(reader.NAME, lambda: reader.read(ctx, case)))
         for case in self._at("read"):
-            self._commit(case, replayer.replay(ctx, case))
+            self._commit(case, self._safely(replayer.NAME, lambda: replayer.replay(ctx, case)))
         self._plan(ctx, self._at("replayed"))
         self._review(ctx, self._at("planned"))
         for case in self._at("approved"):
             self.sleep(self.pace.payment_seconds)
-            self._commit(case, executor.execute(ctx, case))
+            self._commit(case, self._safely(executor.NAME, lambda: executor.execute(ctx, case)))
             if case.stage == "executed":
-                self._commit(case, verifier.verify(ctx, case))
+                self._commit(case, self._safely(verifier.NAME, lambda: verifier.verify(ctx, case)))
         for case in self._at("executed"):  # left behind by a worker that died in between
-            self._commit(case, verifier.verify(ctx, case))
+            self._commit(case, self._safely(verifier.NAME, lambda: verifier.verify(ctx, case)))
+
+    @staticmethod
+    def _safely(agent: str, work: Callable[[], Step]) -> Step:
+        """One booking that breaks an agent goes to a person. Without this, it would stop every worker
+        that came after, and nobody behind it would be paid. Commits stay outside, so losing the
+        lease or the database still stops the worker."""
+        try:
+            return work()
+        except Exception as error:
+            return hold(agent, f"something unexpected went wrong ({type(error).__name__}), so nothing more was done")
 
     def _at(self, stage: str) -> list[Case]:
         return self.store.cases(self.incident_id, stage)
@@ -99,7 +109,7 @@ class Pipeline:
                 self._commit(case, hold(planner.NAME, reason))
             return
         for case in cases:
-            self._commit(case, planner.plan(ctx, case, paid[case.booking]))
+            self._commit(case, self._safely(planner.NAME, lambda: planner.plan(ctx, case, paid[case.booking])))
 
     def _review(self, ctx: Context, cases: list[Case]) -> None:
         if not cases:
@@ -108,7 +118,7 @@ class Pipeline:
         spent = sum(c.data["approval"]["amount_cents"] for c in self.store.cases(self.incident_id)
                     if c.stage in ("approved", "executed", "closed") and c.data.get("approval", {}).get("by") == "code")
         for case in cases:
-            step = skeptic.review(ctx, case, spent)
+            step = self._safely(skeptic.NAME, lambda: skeptic.review(ctx, case, spent))
             self._commit(case, step)
             if step.stage == "approved":
                 spent += case.data["approval"]["amount_cents"]

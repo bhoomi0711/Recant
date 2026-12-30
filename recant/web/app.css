@@ -5,7 +5,7 @@
 
 /* Four text sizes, one spacing scale. Colour means a state and nothing else. */
 :root {
-  --small: .875rem; --body: 1rem; --large: 1.5rem; --rule: clamp(2.75rem, 7.5vw, 5.25rem);
+  --small: .875rem; --body: 1rem; --large: 1.5rem; --rule: clamp(2.75rem, 7vw, 4.5rem);
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px; --s6: 64px;
   --paper: #f3f5f6; --raised: #fff; --ink: #181c20; --soft: #55606a; --line: #cfd6db; --still: #c3cbd1;
   --working: #1c62c4; --right: #14794a; --person: #a85a00; --wrong: #b92d22;

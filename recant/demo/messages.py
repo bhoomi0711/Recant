@@ -24,7 +24,7 @@ CANCELLED = ("The flight was cancelled.", "You cancelled it on the day.", "It wa
 CAUSES = {
     "storm": ("The crew said it was the storm.", "They told us the weather was to blame.", "It was the bad weather, apparently."),
     "air traffic control strike": ("They said air traffic control was on strike.", "It was the strike, apparently.", ""),
-    "airport closed by snow": ("The airport had closed because of snow.", "They told us it was the snow.", ""),
+    "airport closed by fog": ("The airport had closed because of fog.", "They told us it was the fog.", ""),
     "technical fault": ("They said it was a technical fault.", "The pilot said a part had to be replaced.", ""),
     "crew shortage": ("There was no crew for the plane.", "They said they were short of crew.", ""),
     "late incoming aircraft": ("The plane had come in late from somewhere else.", "They were waiting for the plane to arrive.", ""),
