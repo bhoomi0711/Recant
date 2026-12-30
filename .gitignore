@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+.DS_Store
+var/
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+screenshots/
