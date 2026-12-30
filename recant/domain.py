@@ -45,7 +45,7 @@ class Facts:
     long_delay_cents: int
 
     def with_value(self, key: str, value: FactValue) -> Facts:
-        return replace(self, **{key: value})
+        return replace(self, **{key: value})  # type: ignore[arg-type]
 
     def get(self, key: str) -> FactValue:
         return getattr(self, key)
@@ -75,6 +75,11 @@ class Booking:
     destination: str
     cause: str
     flight: Flight
+
+    @property
+    def words(self) -> frozenset[str]:
+        """Words a passenger may use that belong to this booking: their name, the two cities and the cause."""
+        return frozenset(f"{self.passenger} {self.origin} {self.destination} {self.cause}".lower().split())
 
 
 @dataclass(frozen=True, slots=True)

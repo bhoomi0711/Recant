@@ -13,7 +13,7 @@ import json
 import platform
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -122,7 +122,7 @@ def main() -> int:
     passed = not (total["wrong_payments"] or total["duplicate_payments"] or total["missed"] or total["injections_paid"] or final["wrong"]
                   or people["missed_or_wrong"])
     result = {
-        "mode": "rules", "passed": passed, "ran_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mode": "rules", "passed": passed, "ran_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "machine": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}",
         "seeds": args.seeds, "decisions_per_seed": 600, "provider": "flaky, with staff also paying some bookings",
         "note": "Synthetic data. We wrote both the data and the rules.",

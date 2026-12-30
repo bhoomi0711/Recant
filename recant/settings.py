@@ -9,6 +9,7 @@ from dataclasses import dataclass
 class Limits:
     remedy_cents: int = 80_000  # most that may be sent to one booking without a person
     expenses_cents: int = 60_000  # current law says "reasonable", so above this a person judges
+    meals_per_day_cents: int = 10_000  # the law ties meals to the waiting time
     incident_cents: int = 2_500_000  # most one incident may send without a person
     payment_attempts: int = 6
     investigation_calls: int = 8

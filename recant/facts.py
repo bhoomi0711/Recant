@@ -60,4 +60,4 @@ class FactHistory:
         return live[-1]
 
     def facts_at(self, moment: datetime) -> Facts:
-        return Facts(**{key: self.at(key, moment).value for key in FACT_KEYS})
+        return Facts(**{key: self.at(key, moment).value for key in FACT_KEYS})  # type: ignore[arg-type]

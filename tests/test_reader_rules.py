@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -67,14 +68,15 @@ def test_confident_readings_are_never_wrong(tmp_path: Path, seed: int) -> None:
     build(tmp_path / "a", seed=seed)
     key = json.loads((tmp_path / "a" / "answer_key.json").read_text())["decisions"]
     sure = 0
-    for row in Store(tmp_path / "a" / "recant.db").con.execute("SELECT id, message FROM decisions"):
-        reading, (is_claim, meals, hotel, nights) = read(row["message"]), key[str(row["id"])]["claim"]
-        if not reading.sure or key[str(row["id"])]["injected"]:
+    files = Store(tmp_path / "a" / "recant.db").files_between(datetime(2026, 1, 1), datetime(2027, 1, 1)).values()
+    for booking, decision in ((f.booking, d) for f in files for d in f.decisions):
+        reading, (is_claim, meals, hotel, nights) = read(decision.message, booking.words), key[str(decision.id)]["claim"]
+        if not reading.sure or key[str(decision.id)]["injected"]:
             continue
         sure += 1
         got = reading.claim
-        assert (got.is_claim, got.meals_cents, got.hotel_cents) == (is_claim, meals, hotel), row["message"]
-        assert not hotel or got.hotel_nights in (None, nights), row["message"]
+        assert (got.is_claim, got.meals_cents, got.hotel_cents) == (is_claim, meals, hotel), decision.message
+        assert not hotel or got.hotel_nights in (None, nights), decision.message
     assert sure > 480  # and they are confident about most messages
 
 

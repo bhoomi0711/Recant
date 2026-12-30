@@ -35,6 +35,9 @@ def _code_objection(ctx: Context, case: Case, readings: dict[int, Reading], spen
         unbacked = reading.without_receipt(decision.receipts)
         if unbacked:
             return f"no receipt matches the {euros(unbacked[0].value)} claimed"
+        meals, days = reading.claim.meals_cents, 1 + (reading.claim.hotel_nights or 0)
+        if meals > ctx.limits.meals_per_day_cents * days:
+            return f"meals of {euros(meals)} are above the {euros(ctx.limits.meals_per_day_cents)} a day automatic limit"
         if expenses > ctx.limits.expenses_cents:
             return f"expenses of {euros(expenses)} are above the {euros(ctx.limits.expenses_cents)} automatic limit"
     if amount > ctx.limits.remedy_cents:
@@ -49,7 +52,7 @@ def _different_costs(ctx: Context, case: Case, readings: dict[int, Reading]) -> 
     another leaves out, both may be owed, and paying only the larger would quietly underpay."""
     named: list[Counter[tuple[str, int]]] = []
     for decision in ctx.requests(case.booking):
-        reading = readings.get(decision.id) or reader_rules.read(decision.message)
+        reading = readings.get(decision.id) or reader_rules.read(decision.message, ctx.files[case.booking].booking.words)
         if not reading.sure and figures.money(decision.message)[0]:
             return "another message on this booking has a cost that the rules could not read"
         if reading.claim.is_claim and reading.costs:

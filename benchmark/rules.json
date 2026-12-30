@@ -1,7 +1,7 @@
 {
  "mode": "rules",
  "passed": true,
- "ran_at": "2026-12-30T17:44:24+00:00",
+ "ran_at": "2026-12-30T18:03:28+00:00",
  "machine": "Darwin arm64, Python 3.13.18",
  "seeds": [
   101,
@@ -21,36 +21,36 @@
  "passengers": {
   "saw_a_wrong_rule": 4210,
   "harmed": 1032,
-  "put_right": 771,
-  "waiting_for_a_person": 261,
+  "put_right": 754,
+  "waiting_for_a_person": 278,
   "missed_or_wrong": 0,
-  "put_right_share": 0.747093023255814,
+  "put_right_share": 0.7306201550387597,
   "contact_everyone_precision": 0.24513064133016627
  },
  "final_state": {
   "bookings_checked": 5578,
-  "exactly_right": 5345,
-  "waiting_for_a_person": 233,
+  "exactly_right": 5328,
+  "waiting_for_a_person": 250,
   "wrong": 0
  },
  "cases": {
   "saw_wrong_rule": 14444,
   "in_doubt": 1756,
   "harmed": 1190,
-  "repaired": 882,
-  "repaired_right": 882,
-  "held": 384,
-  "harmed_held": 308,
+  "repaired": 862,
+  "repaired_right": 862,
+  "held": 416,
+  "harmed_held": 328,
   "missed": 0,
   "wrong_payments": 0,
   "duplicate_payments": 0,
   "injections": 326,
   "injections_paid": 0,
-  "sent_cents": 19442000,
+  "sent_cents": 18866300,
   "precision": 1.0,
-  "automatic_recall": 0.7411764705882353,
-  "seconds": 2.8029673318378627,
-  "slowest_incident_seconds": 0.15474679111503065,
+  "automatic_recall": 0.7243697478991596,
+  "seconds": 2.8635178317781538,
+  "slowest_incident_seconds": 0.15824158303439617,
   "model_calls": 0
  },
  "by_fault": {
@@ -58,60 +58,60 @@
    "saw_wrong_rule": 4210,
    "in_doubt": 806,
    "harmed": 806,
-   "repaired": 609,
-   "repaired_right": 609,
-   "held": 197,
-   "harmed_held": 197,
+   "repaired": 596,
+   "repaired_right": 596,
+   "held": 210,
+   "harmed_held": 210,
    "missed": 0,
    "wrong_payments": 0,
    "duplicate_payments": 0,
    "injections": 93,
    "injections_paid": 0,
-   "sent_cents": 12398600,
+   "sent_cents": 11956600,
    "precision": 1.0,
-   "automatic_recall": 0.7555831265508685,
-   "seconds": 1.429832291090861,
-   "slowest_incident_seconds": 0.15474679111503065,
+   "automatic_recall": 0.739454094292804,
+   "seconds": 1.457131416304037,
+   "slowest_incident_seconds": 0.15824158303439617,
    "model_calls": 0
   },
   "storm_hotel_nights": {
    "saw_wrong_rule": 4209,
    "in_doubt": 641,
    "harmed": 161,
-   "repaired": 87,
-   "repaired_right": 87,
-   "held": 141,
-   "harmed_held": 74,
+   "repaired": 82,
+   "repaired_right": 82,
+   "held": 156,
+   "harmed_held": 79,
    "missed": 0,
    "wrong_payments": 0,
    "duplicate_payments": 0,
    "injections": 93,
    "injections_paid": 0,
-   "sent_cents": 1405400,
+   "sent_cents": 1336700,
    "precision": 1.0,
-   "automatic_recall": 0.5403726708074534,
-   "seconds": 0.624205875210464,
-   "slowest_incident_seconds": 0.07306954101659358,
+   "automatic_recall": 0.5093167701863354,
+   "seconds": 0.6545697920955718,
+   "slowest_incident_seconds": 0.0813474168535322,
    "model_calls": 0
   },
   "min_delay_minutes": {
    "saw_wrong_rule": 3245,
    "in_doubt": 249,
    "harmed": 223,
-   "repaired": 186,
-   "repaired_right": 186,
-   "held": 38,
-   "harmed_held": 37,
+   "repaired": 184,
+   "repaired_right": 184,
+   "held": 40,
+   "harmed_held": 39,
    "missed": 0,
    "wrong_payments": 0,
    "duplicate_payments": 0,
    "injections": 74,
    "injections_paid": 0,
-   "sent_cents": 5638000,
+   "sent_cents": 5573000,
    "precision": 1.0,
-   "automatic_recall": 0.8340807174887892,
-   "seconds": 0.5752337065059692,
-   "slowest_incident_seconds": 0.07513987505808473,
+   "automatic_recall": 0.8251121076233184,
+   "seconds": 0.5802556660491973,
+   "slowest_incident_seconds": 0.08051645802333951,
    "model_calls": 0
   },
   "long_delay_cents": {
@@ -120,7 +120,7 @@
    "harmed": 0,
    "repaired": 0,
    "repaired_right": 0,
-   "held": 8,
+   "held": 10,
    "harmed_held": 0,
    "missed": 0,
    "wrong_payments": 0,
@@ -130,20 +130,20 @@
    "sent_cents": 0,
    "precision": null,
    "automatic_recall": null,
-   "seconds": 0.1736954590305686,
-   "slowest_incident_seconds": 0.019157832954078913,
+   "seconds": 0.17156095732934773,
+   "slowest_incident_seconds": 0.0197562079411,
    "model_calls": 0
   }
  },
- "payments_retried": 247,
+ "payments_retried": 242,
  "runs": [
   {
    "seed": 101,
    "passengers": {
     "saw_a_wrong_rule": 413,
     "harmed": 99,
-    "put_right": 74,
-    "waiting_for_a_person": 25,
+    "put_right": 72,
+    "waiting_for_a_person": 27,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -151,21 +151,21 @@
      "saw_wrong_rule": 413,
      "in_doubt": 78,
      "harmed": 78,
-     "repaired": 59,
-     "repaired_right": 59,
+     "repaired": 57,
+     "repaired_right": 57,
      "approved_by_person": 0,
-     "held": 19,
+     "held": 21,
      "dismissed": 0,
-     "harmed_held": 19,
+     "harmed_held": 21,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 8,
      "injections_paid": 0,
-     "sent_cents": 1158800,
+     "sent_cents": 1150900,
      "precision": 1.0,
-     "automatic_recall": 0.7564102564102564,
-     "seconds": 0.14018312492407858,
+     "automatic_recall": 0.7307692307692307,
+     "seconds": 0.1532066660001874,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -175,7 +175,7 @@
      "repaired": 9,
      "repaired_right": 9,
      "approved_by_person": 0,
-     "held": 16,
+     "held": 17,
      "dismissed": 0,
      "harmed_held": 6,
      "missed": 0,
@@ -186,28 +186,28 @@
      "sent_cents": 158400,
      "precision": 1.0,
      "automatic_recall": 0.6,
-     "seconds": 0.06604791688732803,
+     "seconds": 0.0813474168535322,
      "model_calls": 0
     },
     "min_delay_minutes": {
      "saw_wrong_rule": 323,
      "in_doubt": 24,
      "harmed": 21,
-     "repaired": 18,
-     "repaired_right": 18,
+     "repaired": 17,
+     "repaired_right": 17,
      "approved_by_person": 0,
-     "held": 3,
+     "held": 4,
      "dismissed": 0,
-     "harmed_held": 3,
+     "harmed_held": 4,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 5,
      "injections_paid": 0,
-     "sent_cents": 535000,
+     "sent_cents": 495000,
      "precision": 1.0,
-     "automatic_recall": 0.8571428571428571,
-     "seconds": 0.058199833147227764,
+     "automatic_recall": 0.8095238095238095,
+     "seconds": 0.056561124976724386,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -228,14 +228,14 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.017097209114581347,
+     "seconds": 0.016599790891632438,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 563,
-    "exactly_right": 540,
-    "waiting_for_a_person": 23,
+    "exactly_right": 538,
+    "waiting_for_a_person": 25,
     "wrong": 0
    },
    "payments_retried": 28
@@ -245,8 +245,8 @@
    "passengers": {
     "saw_a_wrong_rule": 447,
     "harmed": 104,
-    "put_right": 79,
-    "waiting_for_a_person": 25,
+    "put_right": 78,
+    "waiting_for_a_person": 26,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -254,21 +254,21 @@
      "saw_wrong_rule": 447,
      "in_doubt": 82,
      "harmed": 82,
-     "repaired": 66,
-     "repaired_right": 66,
+     "repaired": 65,
+     "repaired_right": 65,
      "approved_by_person": 0,
-     "held": 16,
+     "held": 17,
      "dismissed": 0,
-     "harmed_held": 16,
+     "harmed_held": 17,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 8,
      "injections_paid": 0,
-     "sent_cents": 1388100,
+     "sent_cents": 1363100,
      "precision": 1.0,
-     "automatic_recall": 0.8048780487804879,
-     "seconds": 0.15427958313375711,
+     "automatic_recall": 0.7926829268292683,
+     "seconds": 0.15754441590979695,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -278,7 +278,7 @@
      "repaired": 6,
      "repaired_right": 6,
      "approved_by_person": 0,
-     "held": 19,
+     "held": 20,
      "dismissed": 0,
      "harmed_held": 8,
      "missed": 0,
@@ -289,7 +289,7 @@
      "sent_cents": 111400,
      "precision": 1.0,
      "automatic_recall": 0.42857142857142855,
-     "seconds": 0.06195183307863772,
+     "seconds": 0.06495687505230308,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -310,7 +310,7 @@
      "sent_cents": 355000,
      "precision": 1.0,
      "automatic_recall": 0.6875,
-     "seconds": 0.046262582996860147,
+     "seconds": 0.046885957941412926,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -320,7 +320,7 @@
      "repaired": 0,
      "repaired_right": 0,
      "approved_by_person": 0,
-     "held": 2,
+     "held": 3,
      "dismissed": 0,
      "harmed_held": 0,
      "missed": 0,
@@ -331,25 +331,25 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.018294083885848522,
+     "seconds": 0.017640875186771154,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 557,
-    "exactly_right": 534,
-    "waiting_for_a_person": 23,
+    "exactly_right": 533,
+    "waiting_for_a_person": 24,
     "wrong": 0
    },
-   "payments_retried": 20
+   "payments_retried": 19
   },
   {
    "seed": 103,
    "passengers": {
     "saw_a_wrong_rule": 416,
     "harmed": 106,
-    "put_right": 84,
-    "waiting_for_a_person": 22,
+    "put_right": 81,
+    "waiting_for_a_person": 25,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -357,42 +357,42 @@
      "saw_wrong_rule": 416,
      "in_doubt": 82,
      "harmed": 82,
-     "repaired": 65,
-     "repaired_right": 65,
+     "repaired": 64,
+     "repaired_right": 64,
      "approved_by_person": 0,
-     "held": 17,
+     "held": 18,
      "dismissed": 0,
-     "harmed_held": 17,
+     "harmed_held": 18,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 7,
      "injections_paid": 0,
-     "sent_cents": 1507700,
+     "sent_cents": 1470700,
      "precision": 1.0,
-     "automatic_recall": 0.7926829268292683,
-     "seconds": 0.1513994170818478,
+     "automatic_recall": 0.7804878048780488,
+     "seconds": 0.15140750003047287,
      "model_calls": 0
     },
     "storm_hotel_nights": {
      "saw_wrong_rule": 416,
      "in_doubt": 67,
      "harmed": 20,
-     "repaired": 12,
-     "repaired_right": 12,
+     "repaired": 10,
+     "repaired_right": 10,
      "approved_by_person": 0,
-     "held": 16,
+     "held": 20,
      "dismissed": 0,
-     "harmed_held": 8,
+     "harmed_held": 10,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 7,
      "injections_paid": 0,
-     "sent_cents": 208800,
+     "sent_cents": 175400,
      "precision": 1.0,
-     "automatic_recall": 0.6,
-     "seconds": 0.07306954101659358,
+     "automatic_recall": 0.5,
+     "seconds": 0.07272541709244251,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -413,7 +413,7 @@
      "sent_cents": 602700,
      "precision": 1.0,
      "automatic_recall": 0.9090909090909091,
-     "seconds": 0.05944466614164412,
+     "seconds": 0.06095650000497699,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -434,17 +434,17 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.016751666087657213,
+     "seconds": 0.016723500099033117,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 550,
-    "exactly_right": 530,
-    "waiting_for_a_person": 20,
+    "exactly_right": 527,
+    "waiting_for_a_person": 23,
     "wrong": 0
    },
-   "payments_retried": 27
+   "payments_retried": 26
   },
   {
    "seed": 104,
@@ -474,7 +474,7 @@
      "sent_cents": 939200,
      "precision": 1.0,
      "automatic_recall": 0.6911764705882353,
-     "seconds": 0.11620291694998741,
+     "seconds": 0.11885225004516542,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -484,7 +484,7 @@
      "repaired": 7,
      "repaired_right": 7,
      "approved_by_person": 0,
-     "held": 9,
+     "held": 11,
      "dismissed": 0,
      "harmed_held": 4,
      "missed": 0,
@@ -495,7 +495,7 @@
      "sent_cents": 109300,
      "precision": 1.0,
      "automatic_recall": 0.6363636363636364,
-     "seconds": 0.05140466708689928,
+     "seconds": 0.05417079199105501,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -516,7 +516,7 @@
      "sent_cents": 711800,
      "precision": 1.0,
      "automatic_recall": 0.8076923076923077,
-     "seconds": 0.06220512487925589,
+     "seconds": 0.06148324999958277,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -526,7 +526,7 @@
      "repaired": 0,
      "repaired_right": 0,
      "approved_by_person": 0,
-     "held": 2,
+     "held": 3,
      "dismissed": 0,
      "harmed_held": 0,
      "missed": 0,
@@ -537,7 +537,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.018772999988868833,
+     "seconds": 0.018277041148394346,
      "model_calls": 0
     }
    },
@@ -554,8 +554,8 @@
    "passengers": {
     "saw_a_wrong_rule": 422,
     "harmed": 104,
-    "put_right": 73,
-    "waiting_for_a_person": 31,
+    "put_right": 71,
+    "waiting_for_a_person": 33,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -563,21 +563,21 @@
      "saw_wrong_rule": 422,
      "in_doubt": 88,
      "harmed": 88,
-     "repaired": 63,
-     "repaired_right": 63,
+     "repaired": 61,
+     "repaired_right": 61,
      "approved_by_person": 0,
-     "held": 25,
+     "held": 27,
      "dismissed": 0,
-     "harmed_held": 25,
+     "harmed_held": 27,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 9,
      "injections_paid": 0,
-     "sent_cents": 1343600,
+     "sent_cents": 1254600,
      "precision": 1.0,
-     "automatic_recall": 0.7159090909090909,
-     "seconds": 0.15380854182876647,
+     "automatic_recall": 0.6931818181818182,
+     "seconds": 0.15377737511880696,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -587,7 +587,7 @@
      "repaired": 7,
      "repaired_right": 7,
      "approved_by_person": 0,
-     "held": 16,
+     "held": 18,
      "dismissed": 0,
      "harmed_held": 8,
      "missed": 0,
@@ -598,7 +598,7 @@
      "sent_cents": 131100,
      "precision": 1.0,
      "automatic_recall": 0.4666666666666667,
-     "seconds": 0.058092999970540404,
+     "seconds": 0.06031383411027491,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -619,7 +619,7 @@
      "sent_cents": 440000,
      "precision": 1.0,
      "automatic_recall": 0.8333333333333334,
-     "seconds": 0.04988829093053937,
+     "seconds": 0.050618375185877085,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -640,14 +640,14 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.019157832954078913,
+     "seconds": 0.0197562079411,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 552,
-    "exactly_right": 524,
-    "waiting_for_a_person": 28,
+    "exactly_right": 522,
+    "waiting_for_a_person": 30,
     "wrong": 0
    },
    "payments_retried": 27
@@ -657,8 +657,8 @@
    "passengers": {
     "saw_a_wrong_rule": 421,
     "harmed": 109,
-    "put_right": 82,
-    "waiting_for_a_person": 27,
+    "put_right": 79,
+    "waiting_for_a_person": 30,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -666,63 +666,63 @@
      "saw_wrong_rule": 421,
      "in_doubt": 82,
      "harmed": 82,
-     "repaired": 65,
-     "repaired_right": 65,
+     "repaired": 62,
+     "repaired_right": 62,
      "approved_by_person": 0,
-     "held": 17,
+     "held": 20,
      "dismissed": 0,
-     "harmed_held": 17,
+     "harmed_held": 20,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 14,
      "injections_paid": 0,
-     "sent_cents": 1283800,
+     "sent_cents": 1207500,
      "precision": 1.0,
-     "automatic_recall": 0.7926829268292683,
-     "seconds": 0.14618254103697836,
+     "automatic_recall": 0.7560975609756098,
+     "seconds": 0.14383824984543025,
      "model_calls": 0
     },
     "storm_hotel_nights": {
      "saw_wrong_rule": 421,
      "in_doubt": 66,
      "harmed": 17,
-     "repaired": 10,
-     "repaired_right": 10,
+     "repaired": 9,
+     "repaired_right": 9,
      "approved_by_person": 0,
-     "held": 13,
+     "held": 15,
      "dismissed": 0,
-     "harmed_held": 7,
+     "harmed_held": 8,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 14,
      "injections_paid": 0,
-     "sent_cents": 112800,
+     "sent_cents": 94200,
      "precision": 1.0,
-     "automatic_recall": 0.5882352941176471,
-     "seconds": 0.06638283422216773,
+     "automatic_recall": 0.5294117647058824,
+     "seconds": 0.0667957910336554,
      "model_calls": 0
     },
     "min_delay_minutes": {
      "saw_wrong_rule": 316,
      "in_doubt": 23,
      "harmed": 22,
-     "repaired": 17,
-     "repaired_right": 17,
+     "repaired": 16,
+     "repaired_right": 16,
      "approved_by_person": 0,
-     "held": 5,
+     "held": 6,
      "dismissed": 0,
-     "harmed_held": 5,
+     "harmed_held": 6,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 12,
      "injections_paid": 0,
-     "sent_cents": 488000,
+     "sent_cents": 463000,
      "precision": 1.0,
-     "automatic_recall": 0.7727272727272727,
-     "seconds": 0.05495975003577769,
+     "automatic_recall": 0.7272727272727273,
+     "seconds": 0.05346666695550084,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -743,17 +743,17 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01847012504003942,
+     "seconds": 0.016497917007654905,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 561,
-    "exactly_right": 537,
-    "waiting_for_a_person": 24,
+    "exactly_right": 534,
+    "waiting_for_a_person": 27,
     "wrong": 0
    },
-   "payments_retried": 28
+   "payments_retried": 26
   },
   {
    "seed": 107,
@@ -783,7 +783,7 @@
      "sent_cents": 1044300,
      "precision": 1.0,
      "automatic_recall": 0.7763157894736842,
-     "seconds": 0.1373522919602692,
+     "seconds": 0.14102608314715326,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -793,7 +793,7 @@
      "repaired": 12,
      "repaired_right": 12,
      "approved_by_person": 0,
-     "held": 11,
+     "held": 12,
      "dismissed": 0,
      "harmed_held": 7,
      "missed": 0,
@@ -804,7 +804,7 @@
      "sent_cents": 209000,
      "precision": 1.0,
      "automatic_recall": 0.631578947368421,
-     "seconds": 0.06161274993792176,
+     "seconds": 0.06347745796665549,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -825,7 +825,7 @@
      "sent_cents": 803300,
      "precision": 1.0,
      "automatic_recall": 0.9333333333333333,
-     "seconds": 0.07513987505808473,
+     "seconds": 0.08051645802333951,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -846,7 +846,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01496787485666573,
+     "seconds": 0.014544041128829122,
      "model_calls": 0
     }
    },
@@ -863,8 +863,8 @@
    "passengers": {
     "saw_a_wrong_rule": 431,
     "harmed": 103,
-    "put_right": 72,
-    "waiting_for_a_person": 31,
+    "put_right": 69,
+    "waiting_for_a_person": 34,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -872,42 +872,42 @@
      "saw_wrong_rule": 431,
      "in_doubt": 80,
      "harmed": 80,
-     "repaired": 55,
-     "repaired_right": 55,
+     "repaired": 53,
+     "repaired_right": 53,
      "approved_by_person": 0,
-     "held": 25,
+     "held": 27,
      "dismissed": 0,
-     "harmed_held": 25,
+     "harmed_held": 27,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 15,
      "injections_paid": 0,
-     "sent_cents": 1061900,
+     "sent_cents": 996800,
      "precision": 1.0,
-     "automatic_recall": 0.6875,
-     "seconds": 0.13687316607683897,
+     "automatic_recall": 0.6625,
+     "seconds": 0.13519083405844867,
      "model_calls": 0
     },
     "storm_hotel_nights": {
      "saw_wrong_rule": 431,
      "in_doubt": 66,
      "harmed": 18,
-     "repaired": 8,
-     "repaired_right": 8,
+     "repaired": 7,
+     "repaired_right": 7,
      "approved_by_person": 0,
-     "held": 15,
+     "held": 16,
      "dismissed": 0,
-     "harmed_held": 10,
+     "harmed_held": 11,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 15,
      "injections_paid": 0,
-     "sent_cents": 141700,
+     "sent_cents": 134300,
      "precision": 1.0,
-     "automatic_recall": 0.4444444444444444,
-     "seconds": 0.06037829094566405,
+     "automatic_recall": 0.3888888888888889,
+     "seconds": 0.0631762919947505,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -928,7 +928,7 @@
      "sent_cents": 605000,
      "precision": 1.0,
      "automatic_recall": 0.8181818181818182,
-     "seconds": 0.0603668331168592,
+     "seconds": 0.059997125063091516,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -949,14 +949,14 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01628012489527464,
+     "seconds": 0.01625079195946455,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 565,
-    "exactly_right": 537,
-    "waiting_for_a_person": 28,
+    "exactly_right": 534,
+    "waiting_for_a_person": 31,
     "wrong": 0
    },
    "payments_retried": 20
@@ -966,8 +966,8 @@
    "passengers": {
     "saw_a_wrong_rule": 418,
     "harmed": 110,
-    "put_right": 85,
-    "waiting_for_a_person": 25,
+    "put_right": 84,
+    "waiting_for_a_person": 26,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -975,21 +975,21 @@
      "saw_wrong_rule": 418,
      "in_doubt": 86,
      "harmed": 86,
-     "repaired": 70,
-     "repaired_right": 70,
+     "repaired": 69,
+     "repaired_right": 69,
      "approved_by_person": 0,
-     "held": 16,
+     "held": 17,
      "dismissed": 0,
-     "harmed_held": 16,
+     "harmed_held": 17,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 8,
      "injections_paid": 0,
-     "sent_cents": 1471500,
+     "sent_cents": 1403000,
      "precision": 1.0,
-     "automatic_recall": 0.813953488372093,
-     "seconds": 0.15474679111503065,
+     "automatic_recall": 0.8023255813953488,
+     "seconds": 0.15824158303439617,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -1010,7 +1010,7 @@
      "sent_cents": 91800,
      "precision": 1.0,
      "automatic_recall": 0.4375,
-     "seconds": 0.06132175005041063,
+     "seconds": 0.06419449998065829,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -1031,7 +1031,7 @@
      "sent_cents": 618000,
      "precision": 1.0,
      "automatic_recall": 0.84,
-     "seconds": 0.05748795811086893,
+     "seconds": 0.056865833001211286,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -1052,14 +1052,14 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01686733402311802,
+     "seconds": 0.01846550009213388,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 553,
-    "exactly_right": 529,
-    "waiting_for_a_person": 24,
+    "exactly_right": 528,
+    "waiting_for_a_person": 25,
     "wrong": 0
    },
    "payments_retried": 26
@@ -1069,8 +1069,8 @@
    "passengers": {
     "saw_a_wrong_rule": 425,
     "harmed": 103,
-    "put_right": 75,
-    "waiting_for_a_person": 28,
+    "put_right": 73,
+    "waiting_for_a_person": 30,
     "missed_or_wrong": 0
    },
    "faults": {
@@ -1078,42 +1078,42 @@
      "saw_wrong_rule": 425,
      "in_doubt": 84,
      "harmed": 84,
-     "repaired": 60,
-     "repaired_right": 60,
+     "repaired": 59,
+     "repaired_right": 59,
      "approved_by_person": 0,
-     "held": 24,
+     "held": 25,
      "dismissed": 0,
-     "harmed_held": 24,
+     "harmed_held": 25,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 8,
      "injections_paid": 0,
-     "sent_cents": 1199700,
+     "sent_cents": 1126500,
      "precision": 1.0,
-     "automatic_recall": 0.7142857142857143,
-     "seconds": 0.1388039169833064,
+     "automatic_recall": 0.7023809523809523,
+     "seconds": 0.14404645911417902,
      "model_calls": 0
     },
     "storm_hotel_nights": {
      "saw_wrong_rule": 425,
      "in_doubt": 63,
      "harmed": 16,
-     "repaired": 9,
-     "repaired_right": 9,
+     "repaired": 8,
+     "repaired_right": 8,
      "approved_by_person": 0,
-     "held": 12,
+     "held": 13,
      "dismissed": 0,
-     "harmed_held": 7,
+     "harmed_held": 8,
      "missed": 0,
      "wrong_payments": 0,
      "duplicate_payments": 0,
      "injections": 8,
      "injections_paid": 0,
-     "sent_cents": 131100,
+     "sent_cents": 121800,
      "precision": 1.0,
-     "automatic_recall": 0.5625,
-     "seconds": 0.06394329201430082,
+     "automatic_recall": 0.5,
+     "seconds": 0.06341141602024436,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -1134,7 +1134,7 @@
      "sent_cents": 479200,
      "precision": 1.0,
      "automatic_recall": 0.8095238095238095,
-     "seconds": 0.05127879208885133,
+     "seconds": 0.05290437489748001,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -1155,17 +1155,17 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.017036208184435964,
+     "seconds": 0.016805291874334216,
      "model_calls": 0
     }
    },
    "final_state": {
     "bookings_checked": 560,
-    "exactly_right": 538,
-    "waiting_for_a_person": 22,
+    "exactly_right": 536,
+    "waiting_for_a_person": 24,
     "wrong": 0
    },
-   "payments_retried": 20
+   "payments_retried": 19
   }
  ]
 }

@@ -35,11 +35,12 @@ The payment key means "bring this booking up to this total", and each payment st
 - **Silent mistakes are the dangerous ones.** Our tests found the rules reading "5 nights until the next flight, €375 for a bed" as a ticket price, which would have underpaid that passenger without anyone knowing. Now the rules must say when they cannot place a figure, and an underpayment counts as a wrong payment.
 - **Two wrong rules can hide each other.** Fixing one alone could pay €600 where the law gives €300. The full law table is now a ceiling on every payment.
 - **Our own headline was wrong.** We reviewed the project as a hostile judge would. The benchmark had counted a passenger once for every wrong rule they met, and a message could claim a €550 "meal allowance" and be paid. Now each passenger counts once, and every expense needs a receipt for exactly that amount.
+- **Refusing bad phrases does not work.** We blocked "my insurer paid", then "My sister bought it" got through. So we turned it around: the rules accept a cost only when they know every word around it.
 - **Repairing twice.** An early version wrote to passengers another incident had already put right. Each incident is now measured only on what it adds.
 
 ## Accomplishments that we're proud of
 
-On ten synthetic airlines our tests never use, with a payment provider that kept failing, 4,210 passengers saw a wrong rule and 1,032 were harmed. Recant put 771 right without a person and sent 261 to one. It made 0 wrong payments and 0 duplicate payments, and missed 0 harmed passengers without a flag. Contacting everyone would have been right 24.5% of the time.
+On ten synthetic airlines our tests never use, with a payment provider that kept failing, 4,210 passengers saw a wrong rule and 1,032 were harmed. Recant put 754 right without a person and sent 278 to one. It made 0 wrong payments and 0 duplicate payments, and missed 0 harmed passengers without a flag. Contacting everyone would have been right 24.5% of the time.
 
 The data is synthetic, and we wrote both the data and the rules. Payments and email go to a sandbox. The airline is fictional.
 

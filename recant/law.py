@@ -83,7 +83,7 @@ class LawTable:
 
     def facts(self, flight_date: date) -> Facts:
         """Every rule as the law has it for one flight."""
-        return Facts(**{rule: self.value(rule, flight_date) for rule in Facts.__slots__})
+        return Facts(**{rule: self.value(rule, flight_date) for rule in Facts.__slots__})  # type: ignore[arg-type]
 
     def next_row(self, rule: str, flight_date: date) -> LawRow | None:
         """The row that takes over later. This is where a rule loaded too early comes from."""

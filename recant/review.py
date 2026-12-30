@@ -69,7 +69,8 @@ def propose(store: Store, provider: ProviderClient, case: Case) -> tuple[Proposa
     paid = provider.balances([case.booking])[case.booking]
     amount, limits = max(0, verdict.due_cents - paid), Limits()
     expenses = max((r.claim.meals_cents + r.claim.hotel_cents for r in readings.values()), default=0)
-    above = amount > limits.remedy_cents or expenses > limits.expenses_cents
+    above = amount > limits.remedy_cents or expenses > limits.expenses_cents or any(
+        r.claim.meals_cents > limits.meals_per_day_cents * (1 + (r.claim.hotel_nights or 0)) for r in readings.values())
     proposal = Proposal(amount, verdict.due_cents, paid, partial, above)
     data: dict[str, object] = {
         "readings": {str(k): r.as_dict() for k, r in readings.items()}, "verdict": verdict.as_dict(),

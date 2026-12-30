@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +57,7 @@ def main() -> int:
             assert fault is not None
             incident = store.open_incident(fact, fault.wrong, fault.right, fault.since, DEMO_NOW, "benchmark")
             # A new scope each day, so that yesterday's calls do not use up today's incident budget.
-            scope = f"benchmark-{SEED}-{datetime.now(timezone.utc).date()}"
+            scope = f"benchmark-{SEED}-{datetime.now(UTC).date()}"
             brain = setup.brain(store, args.memory, scope, incident, limits, client, shipped=Path("/nonexistent"))
             store.acquire(incident, "benchmark", 6000)
             Pipeline(store, provider, incident, "benchmark", brain=brain, limits=limits).run()
@@ -83,7 +83,7 @@ def main() -> int:
     passed = not (total["wrong_payments"] or total["duplicate_payments"] or total["missed"] or total["injections_paid"])
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "models.json").write_text(json.dumps({
-        "mode": "models", "passed": passed, "ran_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "seed": SEED,
+        "mode": "models", "passed": passed, "ran_at": datetime.now(UTC).isoformat(timespec="seconds"), "seed": SEED,
         "models": {p.name: p.model for p in providers()}, "note": "Synthetic data. We wrote both the data and the rules.",
         "total": total, "by_fault": faults}, indent=1) + "\n")
     print("PASSED" if passed else "FAILED", json.dumps(total))

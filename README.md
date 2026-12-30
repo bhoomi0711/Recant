@@ -17,14 +17,14 @@ Rules mode, ten synthetic airlines the tests never use, all four faults, with a 
 | --- | --- |
 | Passengers who saw a wrong rule | 4,210 |
 | Actually harmed by it | 1,032 |
-| Put right automatically | 771 (74.7%), all of them correctly |
-| Harmed and sent to a person | 261 |
+| Put right automatically | 754 (73.1%), all of them correctly |
+| Harmed and sent to a person | 278 |
 | **Harmed and missed without a flag** | **0** |
 | **Wrong payments** (too much, too little, or to the wrong person) | **0** |
-| **Duplicate payments**, after 247 payments had to be retried | **0** |
+| **Duplicate payments**, after 242 payments had to be retried | **0** |
 | Contacting everyone who saw a wrong rule instead | right 24.5% of the time |
 
-A second check reads only the provider's ledger once all four rules are fixed. Of 5,578 bookings, 5,345 had received exactly what the law gives, 233 were waiting for a person and none were wrong.
+A second check reads only the provider's ledger once all four rules are fixed. Of 5,578 bookings, 5,328 had received exactly what the law gives, 250 were waiting for a person and none were wrong.
 
 The data is synthetic, and we wrote both the data and the rules, so read this as proof that the machinery is correct, not as a forecast for a real airline. Forty repairs took about three seconds on an Apple M5. Full output: [benchmark/rules.json](benchmark/rules.json).
 
@@ -64,7 +64,7 @@ Aoife Brennan flew from Dublin to Geneva in January, landed 4.5 hours late and c
 
 1. **Investigator** reads the complaint and names the fault: nine months should be six years, since October 22. Code checks this against the law table, so a wrong guess cannot open an incident.
 2. **Tracer** finds every booking answered with the wrong value. It then tests the policy at both extremes, with no expenses and with huge ones, and closes each case that no message could change. That needs no model.
-3. **Reader** turns Aoife's message into a typed claim: €27 for a meal, with the exact quote. Rules read first and say so when they are unsure. Only then does a model read, and code rejects any figure that is not in its quote.
+3. **Reader** turns Aoife's message into a typed claim: €27 for a meal, with the exact quote. Rules read first. If they meet a word they do not know beside a cost, they say that they are unsure. Only then does a model read, and code rejects any figure that is not in its quote.
 4. **Replayer** first reproduces the original refusal with the old rule. If it cannot, something is misunderstood and a person takes over. Then it changes the one fact and replays: €277. The same pure function runs both times, so this shows that the rule caused the refusal. It does not prove the €27, because a late claim is refused whatever it says. The next checks do that.
 5. **Planner** asks the provider what was already paid and takes the difference.
 6. **Skeptic** needs a receipt that matches each expense to the cent. It also checks spending limits, messages that give orders, and other messages on the booking that name different costs. If a model read the message, the other provider's model must also find no objection. It can stop a payment and can never raise one.
@@ -93,7 +93,7 @@ Models read, investigate and object. Plain code decides who is eligible and work
 | More is owed than was approved | Goes back for review | `test_more_than_was_approved_goes_back_for_review` |
 | Agents peek at the answers | They cannot: a test watches every file a repair opens | `test_a_repair_never_opens_the_answer_key` |
 
-Without a person, Recant sends at most €800 per booking, €600 of it expenses, and €25,000 per incident. The limits are in [settings.py](recant/settings.py).
+Without a person, Recant sends at most €800 per booking, €600 of it expenses and €100 a day of that for meals, and €25,000 per incident. The limits are in [settings.py](recant/settings.py).
 
 ## Run it
 
@@ -121,6 +121,7 @@ python3.13 -m venv .venv
 - **Synthetic benchmark.** We wrote the messages and the rules that read them. Real passengers will be harder to read.
 - **Original decisions come from code,** so replaying them is exact. A real AI agent may answer differently each time.
 - **Spotting hostile messages relies on a list of patterns,** which can be evaded. A message that gets past it still cannot name its own price. Compensation comes from the flight, and each expense needs a receipt for exactly that amount.
+- **The rules know few words, on purpose.** They accept a cost only when they know every word around it, because "Dinner was €35. My sister bought it." must not be paid. Our own messages mostly pass. Real ones would go to a model or a person far more often. A passenger who has a matching receipt and hides the catch in ordinary words can still be paid.
 - **We trust the receipt totals.** They stand in for the figures an airline's claim form records. A forged receipt within the limits would be paid, as it would be by the airline's own staff.
 - **The payment provider is a sandbox.** Exactly-once depends on two things a real one must offer: unique payment keys, and a way to refuse a payment when the total has changed.
 - **Free hosting.** Render's free plan sleeps after 15 minutes without visitors and takes about a minute to wake. Its disk is temporary, so a restart ends every workspace. Repairs are slowed to about one booking a second so there is time to press *Kill the worker*.

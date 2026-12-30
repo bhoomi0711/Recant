@@ -49,7 +49,7 @@ def test_readme_details() -> None:
     for number in (f"{FINAL['bookings_checked']:,}", f"{FINAL['exactly_right']:,}", str(FINAL["waiting_for_a_person"])):
         assert number in text, number
     assert f"after {SAVED['payments_retried']} payments had to be retried" in text
-    for amount in (limits.remedy_cents, limits.expenses_cents, limits.incident_cents):
+    for amount in (limits.remedy_cents, limits.expenses_cents, limits.meals_per_day_cents, limits.incident_cents):
         assert f"€{amount // 100:,}" in text
     assert f"may use {limits.investigation_calls} calls and an incident {limits.incident_calls}" in text
     tests = "".join(path.read_text() for path in (ROOT / "tests").glob("test_*.py"))

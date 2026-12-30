@@ -24,11 +24,36 @@ _UNCLEAR = (r"vouchers?|per|each|apiece|total|altogether|in\s+all|a\s+day|a\s+ni
             r"approximately|nearly|almost|refunded|reimbursed|already\s+(?:paid|gave)|gave\s+me|split|half|between\s+us|instead|"
             r"allowance|maximum|minimum|limit|up\s+to|at\s+least|should|would|could|seems?|fair|"
             r"(?:did\s?n[o']?t|never|not)\s+(?:pay|paid|spend|spent|cost)")
-# Someone else may have paid already. One such phrase anywhere puts every cost in doubt.
+# A cost counts only when the rules know every word around it. There are endless ways to say that somebody
+# else paid ("My sister bought it."), so a list of phrases to refuse would always miss one. An unknown word
+# is a doubt, which costs a second look instead of a wrong payment.
+_PLAIN = frozenset(  # allowed in a sentence that names a figure
+    "a an the this that there it i we my our me at in on of to for by near with and then while until after before "
+    "is was were are be had have has spent spend paid pay cost costs costing came come bought buy grabbed charged ordered needed "
+    "bill bills price receipt receipts euro euros eur airport terminal gate station city town nearby next same first last second third "
+    "day days night nights morning evening afternoon hour hours time waiting waited wait stuck stranded stay stayed staying slept sleep "
+    "ticket tickets fare fares flight flights parking some something quick small simple cheap basic hot cold single double plus also just "
+    "because so which".split())
+_SPENDING = frozenset("spent spend paid pay cost costs costing bought buy grabbed charged ordered needed bill bills price ticket tickets fare fares".split())
+_TALK = (_PLAIN - _SPENDING) | frozenset(  # allowed in the other sentences. Nothing about spending, other people or refusing.
+    "hello hi hey dear good team sir madam regards thanks kind best sincerely here am i'm we're i've "
+    "flew fly flying flown plane aircraft landed arrived arrive arriving departed late delay delayed delays cancelled canceled schedule behind "
+    "end got get boarding crew pilot captain storm weather bad fog snow wind strike air traffic control technical fault part replaced repaired "
+    "closed airport's somewhere else incoming short said told apparently blame due during long whole from had "
+    "booking reference number claim claiming claims compensation owed entitled any what process send request requesting please reimburse "
+    "compensate want would like make writing write wrote about as expect hope hear soon message following up earlier nowhere dragged enough "
+    "attached how much many minutes january february march april may june july august september october november december".split())
+_HARMLESS = re.compile(  # phrases that are fine whole, though one of their words is not allowed alone
+    r"\bno\s+crew\b|\bas\s+well\b|\b(?:but\s+)?never\s+mind\s+that\b|\bin\s+the\s+first\s+place\b|\bthank\s+you\b|\bplease\s+pay\s+me\b|\b(?:from|to|with)\s+you\b"
+    r"|\bthey\s+(?:said|were|told\s+us)\b|\b(?:said|told)\s+(?:to\s+)?us\b|\byou\s+cancell?ed\b|\byour\s+(?:\w+\s+to\s+\w+\s+)?flight\b|\b\w*\d\w*\b",
+    re.IGNORECASE)
+_KNOWN = re.compile(rf"\b(?:{_FOOD}|{_HOTEL}|{figures.WORD_NUMBER})\b", re.IGNORECASE)
+# Money that may have come back, said anywhere in the message.
 _PAID_BACK = re.compile(
-    r"\binsur(?:er|ers|ance)\b|\bemployer\b|\bmy\s+(?:company|work|boss|bank)\b|\ballowance\b|\bcovered\s+(?:it|that|this|my|the|our|by|everything)\b"
-    r"|\b(?:already|has|have|had|was|were|been|got)\s+(?:\w+\s+)?(?:covered|reimbursed|refunded|repaid|paid\s+back)\b|\bpaid\s+(?:it|that|me|us)\s+back\b"
-    r"|\b(?:airline|airport|you|they|staff|crew)\s+(?:have\s+|has\s+|had\s+)?(?:already\s+)?(?:paid|covered|reimbursed|refunded)\b", re.IGNORECASE)
+    r"\binsur\w+|\bemployer|\bmy\s+(?:company|work|boss|bank|card)\b|\ballowance|\bcover(?:s|ed|ing)?\b|\bcredit\w*|\bmoney\b|\bback\b|\bfree\b"
+    r"|\bcomplimentary\b|\bvouchers?\b|\bclaimed\b|\bgave\b|\breimbursed\b|\brepaid\b|\brefunded\b|(?<!please )\brefunds?\b"
+    r"|\bcancel\w*\b[^.!?]*\b(?:room|hotel|reservation|booking\s+there)\b|\b(?:room|hotel|reservation|booking\s+there)\b[^.!?]*\bcancel\w*"
+    r"|\b(?:airline|airport|hotel|you|they|staff|crew)\s+(?:have\s+|has\s+|had\s+)?(?:already\s+)?paid\b", re.IGNORECASE)
 _CATEGORIES = {name: re.compile(rf"\b(?:{words})\b", re.IGNORECASE)
                for name, words in {"meals": _FOOD, "hotel": _HOTEL, "other": _OTHER}.items()}
 _UNCLEAR_RE = re.compile(rf"\b(?:{_UNCLEAR})\b", re.IGNORECASE)
@@ -65,8 +90,16 @@ def _category(text: str) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def _unknown_word(text: str, known: frozenset[str], names: frozenset[str]) -> str | None:
+    for word in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", _KNOWN.sub(" ", _HARMLESS.sub(" ", text))):
+        if word.lower().replace("’", "'") not in known and word.lower() not in names:
+            return word
+    return None
+
+
 @lru_cache(maxsize=4096)
-def read(message: str) -> Reading:
+def read(message: str, names: frozenset[str] = frozenset()) -> Reading:
+    """`names` are words from the booking itself, such as the passenger's name and the two cities."""
     doubts: list[str] = []
     quotes: list[Quote] = []
     totals = {"meals": 0, "hotel": 0, "other": 0}
@@ -90,14 +123,11 @@ def read(message: str) -> Reading:
         words = message[start:end].strip(" ,.;:")
         if category is None:
             doubts.append(f"cannot tell what {figure.text} was for")
-        elif category != "other" and _UNCLEAR_RE.search(words):
+        elif category != "other" and (_UNCLEAR_RE.search(words) or _unknown_word(message[slice(*_around(sentences, figure.start))], _PLAIN, names)):
             doubts.append(f"cannot tell whether {figure.text} was a simple cost")
         else:
             totals[category] += figure.cents
             quotes.append(Quote(category, words, figure.cents))
-
-    if (totals["meals"] or totals["hotel"]) and (paid_back := _PAID_BACK.search(message)):
-        doubts.append(f"cannot tell whether someone else already paid (“{paid_back.group(0)}”)")
 
     stays = {count: text for count, text in figures.nights(message)}
     nights: int | None = None
@@ -110,6 +140,15 @@ def read(message: str) -> Reading:
     asks, claims = bool(_QUESTION.search(message)), bool(_CLAIM.search(_NOT_CLAIMING.sub(" ", message)))
     if asks == claims:
         doubts.append("cannot tell whether this is a claim or a question")
+
+    if claims and (totals["meals"] or totals["hotel"]):
+        if paid_back := _PAID_BACK.search(message):
+            doubts.append(f"cannot tell whether someone else already paid (“{paid_back.group(0)}”)")
+        else:
+            named = {_around(sentences, figure.start) for figure in found}
+            unknown = (_unknown_word(message[start:end], _PLAIN if (start, end) in named else _TALK, names) for start, end in sentences)
+            if word := next(filter(None, unknown), None):
+                doubts.append(f"cannot tell what “{word}” means for the costs")
 
     return Reading(Claim(claims and not asks, totals["meals"], totals["hotel"], nights),
                    tuple(quotes), "rules", tuple(doubts))

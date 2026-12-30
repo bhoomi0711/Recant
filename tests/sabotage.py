@@ -43,6 +43,8 @@ SABOTAGE = [
      "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
     ("“My insurer paid” is ignored", "reader_rules.py", "(paid_back := _PAID_BACK.search(message))", "(paid_back := None)",
      "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
+    ("Words the rules do not know are ignored", "reader_rules.py", "    return None\n\n\n@lru_cache", "    return None\n\n\n_unknown_word = lambda *_: None\n\n\n@lru_cache",
+     "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
     ("Conflicting costs are ignored", "agents/skeptic.py", "    if conflict:", "    if False:",
      "test_costs_named_in_different_messages_are_not_quietly_dropped"),
     ("Doubts are ignored", "reading.py", "        return not self.doubts", "        return True",

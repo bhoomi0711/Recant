@@ -30,7 +30,7 @@ def read(ctx: Context, case: Case) -> Step:
     unsure: str | None = None
     by_model = False
     for decision in in_doubt(file, ctx.replayer):
-        reading: Reading | None = reader_rules.read(decision.message)
+        reading = reader_rules.read(decision.message, file.booking.words)
         phrase = suspicious_phrase(decision.message)
         suspicious = suspicious or phrase
         if not reading.sure and phrase is None and ctx.brain is not None:
