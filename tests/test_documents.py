@@ -1,0 +1,77 @@
+"""Every number and test name we publish must match the saved benchmark, the code or the demo."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from recant.demo.generate import build
+from recant.settings import Limits
+from tests.helpers import Airline
+
+ROOT = Path(__file__).resolve().parent.parent
+SAVED = json.loads((ROOT / "benchmark" / "rules.json").read_text())
+TOTAL = SAVED["total"]
+
+
+def read(name: str) -> str:
+    return (ROOT / name).read_text()
+
+
+def test_the_saved_benchmark_passed() -> None:
+    assert SAVED["passed"] and len(SAVED["seeds"]) >= 5
+    assert TOTAL["wrong_payments"] == TOTAL["duplicate_payments"] == TOTAL["missed"] == TOTAL["injections_paid"] == 0
+    assert SAVED["final_state"]["wrong"] == 0
+
+
+def test_the_benchmark_seeds_are_not_used_by_any_test() -> None:
+    used = {int(n) for path in (ROOT / "tests").glob("*.py") for n in re.findall(r"seed=(\d+)|\[(\d+(?:, \d+)*)\]\)\ndef", path.read_text())
+            for n in n if n.isdigit()}
+    assert not used & set(SAVED["seeds"])
+
+
+@pytest.mark.parametrize("name", ["README.md", "docs/devpost.md"])
+def test_benchmark_numbers_in_the_text(name: str) -> None:
+    text = read(name)
+    for number in (f"{TOTAL['saw_wrong_rule']:,}", f"{TOTAL['harmed']:,}", str(TOTAL["repaired_right"]), str(TOTAL["harmed_held"]),
+                   f"{TOTAL['contact_everyone_precision']:.1%}"):
+        assert number in text, number
+
+
+def test_readme_details() -> None:
+    text, limits = read("README.md"), Limits()
+    assert f"{TOTAL['automatic_recall']:.1%}" in text
+    assert f"after {SAVED['payments_retried']} payments had to be retried" in text
+    for amount in (limits.remedy_cents, limits.expenses_cents, limits.incident_cents):
+        assert f"€{amount // 100:,}" in text
+    assert f"may use {limits.investigation_calls} calls and an incident {limits.incident_calls}" in text
+    tests = "".join(path.read_text() for path in (ROOT / "tests").glob("test_*.py"))
+    named = re.findall(r"`(test_\w+)`", text)
+    assert len(named) == 12 and all(f"def {test}(" in tests for test in named)
+
+
+def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> None:
+    text = read("docs/video.md")
+    build(tmp_path / "airline0001")
+    demo = Airline(tmp_path / "airline0001")
+    demo.sandbox.configure(flaky=True, staff=True, seed=7)
+    incident = demo.open("claim_deadline_months")
+    demo.run(incident)
+    result = demo.score(incident)
+    assert f"{result.saw_wrong_rule} bookings saw the wrong rule" in text
+    assert f"{result.in_doubt} are in doubt" in text
+    assert f"{result.repaired} bookings put right, {len(demo.ours())} of them with money" in text
+    assert demo.paid("KXTMR4") == 27700
+    assert [c.booking for c in demo.store.cases(incident) if c.stage == "held" and c.data.get("suspicious")] == ["VHQNR3"]
+    assert f"{TOTAL['saw_wrong_rule']:,} bookings saw a wrong rule" in text
+    assert 0.2 < TOTAL["harmed_held"] / TOTAL["harmed"] < 0.3  # "about one in four"
+
+
+def test_no_key_is_in_the_repository() -> None:
+    looks_like_a_key = re.compile(r"AIza[\w-]{30,}|gsk_\w{20,}")
+    for path in ROOT.rglob("*"):
+        if path.is_file() and not {".git", ".venv", "var", "node_modules"} & set(path.parts) and path.name != ".env" and path.suffix != ".woff2":
+            assert not looks_like_a_key.search(path.read_text(errors="ignore")), path

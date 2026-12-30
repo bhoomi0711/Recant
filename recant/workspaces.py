@@ -50,6 +50,7 @@ class Workspace:
     root: Path
     last_seen: float
     worker: Worker | None = None
+    provider: ProviderClient | None = None  # kept open, because building a client per request is slow
     lock: threading.Lock = field(default_factory=threading.Lock)  # one start or kill at a time
 
     def store(self) -> Store:
@@ -101,7 +102,9 @@ class Workspaces:
         return {**os.environ, "RECANT_PROVIDER_SECRET": self._secret}
 
     def provider(self, workspace: Workspace) -> ProviderClient:
-        return ProviderClient(f"http://127.0.0.1:{self._port}/{workspace.id}/", self._secret)
+        if workspace.provider is None:
+            workspace.provider = ProviderClient(f"http://127.0.0.1:{self._port}/{workspace.id}/", self._secret)
+        return workspace.provider
 
     # --- workspaces ----------------------------------------------------------------------------
 
@@ -141,6 +144,8 @@ class Workspaces:
             workspace.worker.process.kill()
             workspace.worker.process.wait()
         self._open.pop(workspace.id, None)
+        if workspace.provider:
+            workspace.provider.close()
         shutil.rmtree(workspace.root, ignore_errors=True)
 
     # --- workers -------------------------------------------------------------------------------

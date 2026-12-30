@@ -61,7 +61,8 @@ def backoff(attempt: int, rng: random.Random) -> float:
 class ProviderClient:
     def __init__(self, base_url: str, secret: str, transport: httpx.BaseTransport | None = None,
                  sleep: Callable[[float], None] = time.sleep) -> None:
-        self._http = httpx.Client(base_url=base_url, timeout=TIMEOUT, transport=transport,
+        # Preparing TLS takes longer than the request itself, and a loopback address never uses it.
+        self._http = httpx.Client(base_url=base_url, timeout=TIMEOUT, transport=transport, verify=not base_url.startswith("http://"),
                                   headers={"Authorization": f"Bearer {secret}"})
         self._sleep = sleep
         self._rng = random.Random()

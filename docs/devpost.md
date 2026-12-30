@@ -1,0 +1,57 @@
+# Devpost entry
+
+**Tagline:** When an airline's AI wrongly refuses passengers, Recant finds them and pays them back. Once.
+
+## Inspiration
+
+Europe's new flight compensation law entered into force on October 22, 2026, but it only applies to flights from October 23, 2027. In between, the old rules still govern. One new rule gives passengers nine months to claim. In Ireland they currently have six years.
+
+An airline that updates its AI agent on the day the law "enters into force" starts refusing valid claims a year too early, at €250 to €600 each. When someone notices, they correct the rule. Nobody goes back for the passengers.
+
+Companies answer for what their chatbots say. In 2024 a Canadian tribunal held Air Canada responsible for a wrong answer about bereavement fares ([Moffatt v. Air Canada](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do)).
+
+## What it does
+
+Recant works for the airline. You give it one complaint, and it:
+
+1. finds the wrong rule, and proves it against a law table that knows which law covers which flight
+2. finds every booking answered while the rule was wrong
+3. replays each decision, first with the old rule to prove it understands what happened, then with the right one
+4. pays the difference, writes to the passenger, and checks the provider's records before closing the case
+5. sends anything it is unsure about to a person, with the reason
+
+In the live demo you can kill the worker in the middle of the payments, start a new one, and watch the count carry on with nobody paid twice.
+
+## How we built it
+
+Eight agents, each one stage of a state machine stored in a database. Every step saves its result and its audit entry together, so a worker can die at any moment and another can continue.
+
+Models do three jobs: investigate the complaint with read-only tools, read messages the rules are unsure about, and argue against remedies another model read. Plain code decides who is eligible and works out every amount. Gemini reads and Groq's gpt-oss-120b reviews, so no model checks its own work. Everything also runs with no model at all.
+
+The payment key means "bring this booking up to this total", and each payment states what it expects to have been paid already. That is what stops duplicates, even when the provider takes the money and never answers, or when staff pay the same person at the same moment.
+
+## Challenges we ran into
+
+- **Silent mistakes are the dangerous ones.** Our tests found the rules reading "5 nights until the next flight, €375 for a bed" as a ticket price, which would have underpaid that passenger without anyone knowing. Now the rules must say when they cannot place a figure, and an underpayment counts as a wrong payment.
+- **Two wrong rules can hide each other.** Fixing one alone could pay €600 where the law gives €300. The full law table is now a ceiling on every payment.
+- **Repairing twice.** An early version wrote to passengers another incident had already put right. Each incident is now measured only on what it adds.
+
+## Accomplishments that we're proud of
+
+On ten synthetic airlines our tests never use, with a payment provider that kept failing, 14,599 bookings saw a wrong rule and 1,148 passengers were harmed. Recant put 883 right without a person and sent 265 to one. It made 0 wrong payments and 0 duplicate payments, and missed 0 harmed passengers without a flag. Contacting everyone would have been right 7.9% of the time.
+
+The data is synthetic, and we wrote both the data and the rules. Payments and email go to a sandbox. The airline is fictional.
+
+## What we learned
+
+A law has more than one date, and the one that matters is on the ticket. We also learned that the best use of a model here is a narrow one: read a message, quote the exact words, and let code check them.
+
+## What's next
+
+Replaying decisions made by a real language model, which can answer differently each time. Testing on messages we did not write. Checking a rule against the law before it is published, so the mistake never reaches a passenger.
+
+## Built with
+
+Python, FastAPI, SQLite, HTTPX, JavaScript, Gemini, Groq, gpt-oss-120b, Docker, Render, pytest, Playwright
+
+_Recant is a demonstration, not legal advice._

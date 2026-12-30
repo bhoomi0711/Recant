@@ -161,7 +161,6 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
             return {"incident": incident_id}
         finally:
             store.close()
-            provider.close()
 
     @app.get("/api/workspaces/{wid}/incidents/{iid}")
     def watch(wid: str, iid: int, after: int = 0) -> dict[str, Any]:
@@ -182,7 +181,6 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
             return view
         finally:
             store.close()
-            provider.close()
 
     @app.get("/api/workspaces/{wid}/incidents/{iid}/cases/{ref}")
     def case(wid: str, iid: int, ref: str) -> dict[str, Any]:
@@ -192,7 +190,6 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
             return views.case_view(store, provider, store.incident(iid), store.case_for(iid, ref))
         finally:
             store.close()
-            provider.close()
 
     @app.post("/api/workspaces/{wid}/incidents/{iid}/kill")
     def kill(wid: str, iid: int) -> dict[str, Any]:
@@ -225,7 +222,6 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
             return {"ok": True}
         finally:
             store.close()
-            provider.close()
 
     @app.get("/api/benchmark")
     def benchmark() -> Any:

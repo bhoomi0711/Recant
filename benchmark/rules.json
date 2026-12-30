@@ -1,7 +1,7 @@
 {
  "mode": "rules",
  "passed": true,
- "ran_at": "2026-12-30T16:56:45+00:00",
+ "ran_at": "2026-12-30T17:07:40+00:00",
  "machine": "Darwin arm64, Python 3.13.18",
  "seeds": [
   101,
@@ -35,8 +35,8 @@
   "precision": 1.0,
   "automatic_recall": 0.769163763066202,
   "contact_everyone_precision": 0.07863552298102609,
-  "seconds": 2.7484033743385226,
-  "slowest_incident_seconds": 0.1722533330321312,
+  "seconds": 2.97352845990099,
+  "slowest_incident_seconds": 0.28146204189397395,
   "model_calls": 0
  },
  "by_fault": {
@@ -57,8 +57,8 @@
    "precision": 1.0,
    "automatic_recall": 0.7867001254705144,
    "contact_everyone_precision": 0.1874852975770407,
-   "seconds": 1.4286007902119309,
-   "slowest_incident_seconds": 0.1722533330321312,
+   "seconds": 1.6438356670551002,
+   "slowest_incident_seconds": 0.28146204189397395,
    "model_calls": 0
   },
   "storm_hotel_nights": {
@@ -78,8 +78,8 @@
    "precision": 1.0,
    "automatic_recall": 0.5547445255474452,
    "contact_everyone_precision": 0.03222771112679369,
-   "seconds": 0.5940660838969052,
-   "slowest_incident_seconds": 0.07368374988436699,
+   "seconds": 0.6025999577250332,
+   "slowest_incident_seconds": 0.0895557499025017,
    "model_calls": 0
   },
   "min_delay_minutes": {
@@ -99,8 +99,8 @@
    "precision": 1.0,
    "automatic_recall": 0.8411214953271028,
    "contact_everyone_precision": 0.06516443361753958,
-   "seconds": 0.5513043745886534,
-   "slowest_incident_seconds": 0.07168024987913668,
+   "seconds": 0.5556692939717323,
+   "slowest_incident_seconds": 0.06980029214173555,
    "model_calls": 0
   },
   "long_delay_cents": {
@@ -120,8 +120,8 @@
    "precision": null,
    "automatic_recall": null,
    "contact_everyone_precision": 0.0,
-   "seconds": 0.17443212564103305,
-   "slowest_incident_seconds": 0.02535641612485051,
+   "seconds": 0.1714235411491245,
+   "slowest_incident_seconds": 0.022286708001047373,
    "model_calls": 0
   }
  },
@@ -154,7 +154,7 @@
      "sent_cents": 1624000,
      "precision": 1.0,
      "automatic_recall": 0.7294117647058823,
-     "seconds": 0.15147054195404053,
+     "seconds": 0.28146204189397395,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -175,7 +175,7 @@
      "sent_cents": 93300,
      "precision": 1.0,
      "automatic_recall": 0.7272727272727273,
-     "seconds": 0.05494429194368422,
+     "seconds": 0.059812625171616673,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -196,7 +196,7 @@
      "sent_cents": 380000,
      "precision": 1.0,
      "automatic_recall": 0.9230769230769231,
-     "seconds": 0.04505183291621506,
+     "seconds": 0.04533533286303282,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -217,7 +217,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01596300001256168,
+     "seconds": 0.016330499900504947,
      "model_calls": 0
     }
    },
@@ -250,7 +250,7 @@
      "sent_cents": 1177000,
      "precision": 1.0,
      "automatic_recall": 0.8414634146341463,
-     "seconds": 0.1476974580436945,
+     "seconds": 0.18400195892900229,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -271,7 +271,7 @@
      "sent_cents": 56000,
      "precision": 1.0,
      "automatic_recall": 0.5,
-     "seconds": 0.04655133397318423,
+     "seconds": 0.04683170793578029,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -292,7 +292,7 @@
      "sent_cents": 562300,
      "precision": 1.0,
      "automatic_recall": 0.8260869565217391,
-     "seconds": 0.059710416942834854,
+     "seconds": 0.05632858397439122,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -313,7 +313,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01629062509164214,
+     "seconds": 0.0173547500744462,
      "model_calls": 0
     }
    },
@@ -346,7 +346,7 @@
      "sent_cents": 1441800,
      "precision": 1.0,
      "automatic_recall": 0.725,
-     "seconds": 0.13015504204668105,
+     "seconds": 0.1329114579129964,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -367,7 +367,7 @@
      "sent_cents": 207400,
      "precision": 1.0,
      "automatic_recall": 0.5714285714285714,
-     "seconds": 0.06630116701126099,
+     "seconds": 0.0895557499025017,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -388,7 +388,7 @@
      "sent_cents": 524800,
      "precision": 1.0,
      "automatic_recall": 0.782608695652174,
-     "seconds": 0.05691158305853605,
+     "seconds": 0.06730745919048786,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -409,7 +409,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.017178375041112304,
+     "seconds": 0.022286708001047373,
      "model_calls": 0
     }
    },
@@ -442,7 +442,7 @@
      "sent_cents": 1536400,
      "precision": 1.0,
      "automatic_recall": 0.8775510204081632,
-     "seconds": 0.17086183303035796,
+     "seconds": 0.22075129114091396,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -463,7 +463,7 @@
      "sent_cents": 110300,
      "precision": 1.0,
      "automatic_recall": 0.4666666666666667,
-     "seconds": 0.055282500106841326,
+     "seconds": 0.05860879085958004,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -484,7 +484,7 @@
      "sent_cents": 648900,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.06100112502463162,
+     "seconds": 0.06079366686753929,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -505,7 +505,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01614725007675588,
+     "seconds": 0.016018458176404238,
      "model_calls": 0
     }
    },
@@ -538,7 +538,7 @@
      "sent_cents": 1595000,
      "precision": 1.0,
      "automatic_recall": 0.7926829268292683,
-     "seconds": 0.1722533330321312,
+     "seconds": 0.16574633307754993,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -559,7 +559,7 @@
      "sent_cents": 137400,
      "precision": 1.0,
      "automatic_recall": 0.6,
-     "seconds": 0.07368374988436699,
+     "seconds": 0.05875783413648605,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -580,7 +580,7 @@
      "sent_cents": 330000,
      "precision": 1.0,
      "automatic_recall": 0.6470588235294118,
-     "seconds": 0.0444646249525249,
+     "seconds": 0.045907209161669016,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -601,7 +601,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.015835750149562955,
+     "seconds": 0.015969750005751848,
      "model_calls": 0
     }
    },
@@ -634,7 +634,7 @@
      "sent_cents": 1308800,
      "precision": 1.0,
      "automatic_recall": 0.7857142857142857,
-     "seconds": 0.12530608312226832,
+     "seconds": 0.13478954206220806,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -655,7 +655,7 @@
      "sent_cents": 165000,
      "precision": 1.0,
      "automatic_recall": 0.5263157894736842,
-     "seconds": 0.06143954093568027,
+     "seconds": 0.06085504195652902,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -676,7 +676,7 @@
      "sent_cents": 495000,
      "precision": 1.0,
      "automatic_recall": 0.8888888888888888,
-     "seconds": 0.04618924995884299,
+     "seconds": 0.045444499934092164,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -697,7 +697,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.018482750048860908,
+     "seconds": 0.017848666990175843,
      "model_calls": 0
     }
    },
@@ -730,7 +730,7 @@
      "sent_cents": 760700,
      "precision": 1.0,
      "automatic_recall": 0.7846153846153846,
-     "seconds": 0.11373812495730817,
+     "seconds": 0.11181324999779463,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -751,7 +751,7 @@
      "sent_cents": 150000,
      "precision": 1.0,
      "automatic_recall": 0.6,
-     "seconds": 0.06505075003951788,
+     "seconds": 0.06155429198406637,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -772,7 +772,7 @@
      "sent_cents": 720000,
      "precision": 1.0,
      "automatic_recall": 0.8620689655172413,
-     "seconds": 0.07168024987913668,
+     "seconds": 0.06980029214173555,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -793,7 +793,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.017966416897252202,
+     "seconds": 0.017988250125199556,
      "model_calls": 0
     }
    },
@@ -826,7 +826,7 @@
      "sent_cents": 935000,
      "precision": 1.0,
      "automatic_recall": 0.7532467532467533,
-     "seconds": 0.1281000419985503,
+     "seconds": 0.13242654199711978,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -847,7 +847,7 @@
      "sent_cents": 49300,
      "precision": 1.0,
      "automatic_recall": 0.375,
-     "seconds": 0.04935754183679819,
+     "seconds": 0.048676125006750226,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -868,7 +868,7 @@
      "sent_cents": 512000,
      "precision": 1.0,
      "automatic_recall": 0.9,
-     "seconds": 0.051666917046532035,
+     "seconds": 0.05089999991469085,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -889,7 +889,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.015874292002990842,
+     "seconds": 0.016156625002622604,
      "model_calls": 0
     }
    },
@@ -922,7 +922,7 @@
      "sent_cents": 1152400,
      "precision": 1.0,
      "automatic_recall": 0.8157894736842105,
-     "seconds": 0.14108329103328288,
+     "seconds": 0.14141504210419953,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -943,7 +943,7 @@
      "sent_cents": 99100,
      "precision": 1.0,
      "automatic_recall": 0.38461538461538464,
-     "seconds": 0.05535887507721782,
+     "seconds": 0.055166499922052026,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -964,7 +964,7 @@
      "sent_cents": 610000,
      "precision": 1.0,
      "automatic_recall": 0.75,
-     "seconds": 0.06282112491317093,
+     "seconds": 0.062470708042383194,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -985,7 +985,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.02535641612485051,
+     "seconds": 0.015762707917019725,
      "model_calls": 0
     }
    },
@@ -1018,7 +1018,7 @@
      "sent_cents": 1534100,
      "precision": 1.0,
      "automatic_recall": 0.7439024390243902,
-     "seconds": 0.14793504099361598,
+     "seconds": 0.13851820793934166,
      "model_calls": 0
     },
     "storm_hotel_nights": {
@@ -1039,7 +1039,7 @@
      "sent_cents": 137500,
      "precision": 1.0,
      "automatic_recall": 0.75,
-     "seconds": 0.06609633308835328,
+     "seconds": 0.06278129084967077,
      "model_calls": 0
     },
     "min_delay_minutes": {
@@ -1060,7 +1060,7 @@
      "sent_cents": 559600,
      "precision": 1.0,
      "automatic_recall": 0.8571428571428571,
-     "seconds": 0.05180724989622831,
+     "seconds": 0.05138154188171029,
      "model_calls": 0
     },
     "long_delay_cents": {
@@ -1081,7 +1081,7 @@
      "sent_cents": 0,
      "precision": 1.0,
      "automatic_recall": 1.0,
-     "seconds": 0.01533725019544363,
+     "seconds": 0.015707124955952168,
      "model_calls": 0
     }
    },
