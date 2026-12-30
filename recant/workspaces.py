@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from recant.demo.generate import build
+from recant.llm.setup import KEYS
 from recant.provider.client import ProviderClient
 from recant.settings import Pace
 from recant.store import Store
@@ -60,6 +61,7 @@ class Workspaces:
                  pace: Pace = Pace(payment_seconds=0.33, screening_seconds=0.06)) -> None:
         self.root, self.limit, self.worker_limit, self.pace = root / "workspaces", limit, worker_limit, pace
         self.root.mkdir(parents=True, exist_ok=True)
+        self.models = root / "models.db"
         self.template = template or root / "template"
         if not (self.template / "answer_key.json").exists():
             build(self.template)
@@ -78,7 +80,8 @@ class Workspaces:
 
     def _start_provider(self) -> None:
         self._provider = subprocess.Popen(
-            [sys.executable, "-m", "recant.provider.server", "--root", str(self.root), "--port", str(self._port)], env=self._env())
+            [sys.executable, "-m", "recant.provider.server", "--root", str(self.root), "--port", str(self._port)],
+            env={name: value for name, value in self._env().items() if name not in KEYS})  # it has no use for them
 
     def _watch(self) -> None:
         while not self._stopping.wait(2.0):
@@ -151,7 +154,7 @@ class Workspaces:
             process = subprocess.Popen(
                 [sys.executable, "-m", "recant.worker", "--db", str(workspace.root / "recant.db"), "--workspace", workspace.id,
                  "--incident", str(incident_id), "--provider", f"http://127.0.0.1:{self._port}",
-                 "--pace", str(self.pace.payment_seconds), "--screening-pace", str(self.pace.screening_seconds)], env=self._env())
+                 "--models", str(self.models), "--pace", str(self.pace.payment_seconds), "--screening-pace", str(self.pace.screening_seconds)], env=self._env())
             workspace.worker = Worker(process, incident_id)
 
     def kill_worker(self, workspace: Workspace) -> int | None:

@@ -7,6 +7,7 @@ const EXAMPLES = [
   ["Finance: long flights suddenly cost double", "Finance here. New York passengers who arrive between 3 and 4 hours late have been paid €600 since November. We used to pay half of that. Did something change?"],
 ];
 const STATUS = { w: "waiting", g: "not affected", a: "in progress", r: "put right", h: "needs a person", k: "was paid too much, keeps it", n: "no action taken" };
+const MODES = { rules: "Rules only, no AI model connected", saved: "Rules first, then saved AI model answers", live: "Rules first, then live AI models" };
 const $ = (id) => document.getElementById(id);
 const state = { workspace: null, incident: null, after: 0, squares: "", refs: [], selected: null, feed: [], timer: null, misses: 0, killedAt: null, urgent: [], tally: { payments: 0, cents: 0, repeated: 0 }, finished: false };
 
@@ -47,6 +48,7 @@ function open() {
     const expired = saved && !space;
     space ??= await api("workspaces", {});
     state.workspace = space.id;
+    $("mode").textContent = MODES[space.mode];
     remember(space.id);
     if (expired) notice("Your earlier workspace has expired, because the free server restarted. This is a fresh one.", 9000);
     return space;
@@ -118,11 +120,17 @@ function drawFinding(f) {
       el("p", { className: "rule" }, el("s", {}, f.wrong), " ", el("b", {}, f.right)),
       el("p", { className: "why" }, `The airline’s AI has used the wrong value since ${day(f.since)}. `, because,
         el("a", { href: f.source, target: "_blank", rel: "noreferrer" }, f.article), "."),
+      el("p", { className: "quiet" }, credit(f)),
       early && timeline(f),
       f.incident_id ? already(f) : repairForm(f)].filter(Boolean));
   }
   box.focus({ preventScroll: true });
   box.scrollIntoView({ block: "start" });
+}
+
+function credit(f) {
+  if (f.by === "rules") return "Found by rules, and checked against the dated law table.";
+  return `Found by ${f.by}${f.saved ? " (a saved answer)" : ""} after ${plural(f.lookups, "lookup")}. Code then checked it against the dated law table.`;
 }
 
 function timeline(f) {
@@ -205,7 +213,7 @@ function draw(view) {
   drawNumbers(view.counts);
   drawFeed(view.events);
   drawWorker(view.worker, view.counts);
-  drawResult(view.result);
+  drawResult(view.result, view.models);
   const touched = view.events.some((e) => e.booking === state.selected);
   if (!state.selected && state.refs.length) select(state.refs.includes("KXTMR4") && /months/.test($("rule-wrong").textContent) ? "KXTMR4" : firstOfInterest());
   else if (touched) loadCase();
@@ -295,10 +303,10 @@ function drawWorker(worker, counts) {
   if (status.textContent !== text) status.textContent = text;
 }
 
-async function drawResult(result) {
+async function drawResult(result, models) {
   const box = $("result");
   if (!result) { box.hidden = true; state.finished = false; return; }
-  const key = JSON.stringify(result);
+  const key = JSON.stringify([result, models]);
   if (state.finished === key) return;
   state.finished = key;
   const rows = [
@@ -306,6 +314,8 @@ async function drawResult(result) {
     result.approved_by_person && ["Put right after a person approved", result.approved_by_person],
     ["Waiting for a person", result.held], result.dismissed && ["Closed by a person", result.dismissed],
     ["Harmed and missed without a flag", result.missed], ["Wrong payments", result.wrong_payments], ["Duplicate payments", result.duplicate_payments],
+    (models.calls || models.saved) && ["Live model calls, of 40 allowed", models.calls],
+    models.saved && ["Model answers reused", models.saved],
   ].filter(Boolean);
   box.replaceChildren(
     el("h2", { id: "result-title" }, "Checked against the answer key"),

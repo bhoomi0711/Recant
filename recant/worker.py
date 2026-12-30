@@ -11,7 +11,9 @@ import os
 import threading
 import time
 import uuid
+from pathlib import Path
 
+from recant.llm import setup
 from recant.pipeline import Pipeline
 from recant.provider.client import ProviderClient
 from recant.settings import HEARTBEAT_SECONDS, LEASE_SECONDS, Pace
@@ -42,6 +44,7 @@ def main() -> int:
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--incident", type=int, required=True)
     parser.add_argument("--provider", required=True)
+    parser.add_argument("--models", type=Path, help="shared record of model calls and answers")
     parser.add_argument("--pace", type=float, default=0.0)
     parser.add_argument("--screening-pace", type=float, default=0.0)
     args = parser.parse_args()
@@ -53,8 +56,9 @@ def main() -> int:
     stop = threading.Event()
     threading.Thread(target=_heartbeat, args=(args.db, args.incident, owner, stop), daemon=True).start()
     provider = ProviderClient(f"{args.provider}/{args.workspace}/", os.environ["RECANT_PROVIDER_SECRET"])
+    brain = setup.brain(store, args.models, args.workspace, args.incident) if args.models else None
     try:
-        Pipeline(store, provider, args.incident, owner,
+        Pipeline(store, provider, args.incident, owner, brain=brain,
                  pace=Pace(args.pace, args.screening_pace)).run()
     except LeaseLost:
         return 4

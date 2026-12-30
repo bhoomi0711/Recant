@@ -72,16 +72,34 @@ def report(fault: Fault, history: FactHistory, law: LawTable) -> dict[str, Any]:
     }
 
 
-def investigate(store: Store, complaint: str) -> dict[str, Any]:
+def _agrees(fault: Fault, answer: dict[str, Any]) -> bool:
+    """A model must get all of it right: the value, the correction and the date."""
+    return (str(answer["wrong_value"]).strip().lower() == say(fault.fact, fault.wrong).lower()
+            and str(answer["right_value"]).strip().lower() == say(fault.fact, fault.right).lower()
+            and str(answer["went_live"])[:10] == fault.since.date().isoformat())
+
+
+def _finding(store: Store, fault: Fault, history: FactHistory, law: LawTable) -> dict[str, Any]:
+    opened = next((i.id for i in store.incidents() if i.fact == fault.fact and i.started_at == fault.since), None)
+    return {**report(fault, history, law), "incident_id": opened}
+
+
+def investigate(store: Store, complaint: str, proposal: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`proposal` is a model's answer, if one was available. The rules take over when it fails the check."""
     history, law = store.history(), store.law()
+    if proposal:
+        answer = proposal["answer"]
+        credit = {"by": proposal["model"], "lookups": len(proposal["steps"]), "saved": proposal["saved"]}
+        if answer["rule"] == "none":
+            return {"found": False, "checked": [], "matched_topic": False, **credit}
+        fault = find_fault(answer["rule"], history, law) if answer["rule"] in FACT_KEYS else None
+        if fault and _agrees(fault, answer):
+            return {**_finding(store, fault, history, law), **credit}
     candidates = guess(complaint)
     for fact in candidates:
         fault = find_fault(fact, history, law)
         if fault:
-            finding = report(fault, history, law)
-            finding["incident_id"] = next((i.id for i in store.incidents()
-                                           if i.fact == fact and i.started_at == fault.since), None)
-            return {**finding, "by": "rules"}
+            return {**_finding(store, fault, history, law), "by": "rules"}
     checked = [LABELS[key] for key in (candidates or FACT_KEYS)]
     return {"found": False, "by": "rules", "checked": checked, "matched_topic": bool(candidates)}
 

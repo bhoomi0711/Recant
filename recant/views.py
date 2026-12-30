@@ -49,6 +49,7 @@ def board(store: Store, provider: ProviderClient, workspace: Workspace, incident
                    "repaired": squares.count("r"), "held": squares.count("h")},
         "events": [{"id": e["id"], "booking": e["booking"], "agent": e["agent"], "say": e["say"], "at": e["at"]} for e in events],
         "urgent": [ref for ref, status, suspicious in rows if suspicious and status == "needs_person"],
+        "models": store.usage(incident.id),
         "last_event": events[-1]["id"] if events else after,
     }
     if after == 0:

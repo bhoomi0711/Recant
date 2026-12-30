@@ -17,9 +17,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from recant import review, views
+from recant import env, review, views
 from recant.agents.investigator import investigate, open_incident
 from recant.clock import DEMO_NOW
+from recant.llm import setup
 from recant.provider.client import ProviderUnavailable
 from recant.scoring import score
 from recant.store import StaleCase
@@ -123,14 +124,14 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
     def create(request: Request) -> Any:
         if not creations.allow(visitor(request)):
             return problem(429, "slow_down", "Too many new workspaces from this address. Please wait a minute.")
-        return {"id": spaces.create().id, "mode": "rules"}
+        return {"id": spaces.create().id, "mode": setup.mode()}
 
     @app.get("/api/workspaces/{wid}")
     def reopen(wid: str) -> dict[str, Any]:
         store = spaces.get(wid).store()
         try:
             incidents = store.incidents()
-            return {"id": wid, "mode": "rules", "incident": incidents[-1].id if incidents else None}
+            return {"id": wid, "mode": setup.mode(), "incident": incidents[-1].id if incidents else None}
         finally:
             store.close()
 
@@ -138,7 +139,7 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
     def ask(wid: str, complaint: Complaint) -> dict[str, Any]:
         store = spaces.get(wid).store()
         try:
-            finding = investigate(store, complaint.text)
+            finding = investigate(store, complaint.text, setup.ask_detective(store, spaces.models, wid, complaint.text))
             return {**finding, "id": store.add_investigation(complaint.text, finding)}
         finally:
             store.close()
@@ -244,6 +245,7 @@ def create_app(root: Path, template: Path | None = None) -> FastAPI:
 def main() -> None:
     import uvicorn
 
+    env.load()
     template = os.environ.get("RECANT_TEMPLATE")
     app = create_app(Path(os.environ.get("RECANT_ROOT", "var")), Path(template) if template else None)
     uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", "8000")), log_level="warning")

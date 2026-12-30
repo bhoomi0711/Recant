@@ -401,6 +401,19 @@ class Store:
                 (incident_id, incident_id, *ACTIVE))
             return cursor.rowcount == 1
 
+    def add_usage(self, incident_id: int | None, agent: str, provider: str, calls: int, cache_hits: int,
+                  tokens_in: int, tokens_out: int) -> None:
+        with self.tx() as con:
+            con.execute("INSERT INTO usage (incident_id, agent, provider, calls, cache_hits, tokens_in, tokens_out, at) "
+                        "VALUES (?,?,?,?,?,?,?,?)",
+                        (incident_id, agent, provider, calls, cache_hits, tokens_in, tokens_out, time.time()))
+
+    def usage(self, incident_id: int) -> dict[str, int]:
+        row = self.con.execute(
+            "SELECT COALESCE(SUM(calls), 0) AS calls, COALESCE(SUM(cache_hits), 0) AS saved, "
+            "COALESCE(SUM(tokens_in + tokens_out), 0) AS tokens FROM usage WHERE incident_id = ?", (incident_id,)).fetchone()
+        return dict(row)
+
     def events(self, incident_id: int, after: int = 0, limit: int = 500) -> list[dict[str, Any]]:
         rows = self.con.execute(
             "SELECT id, case_id, booking, agent, stage, say, at FROM events "
