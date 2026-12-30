@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -12,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from recant.server import create_app
 from recant.settings import Pace
+from recant.workspaces import Busy, Worker, Workspace, Workspaces
 
 LATE = "I was told I was too late to claim."
 
@@ -87,6 +89,45 @@ def test_bad_requests_get_clear_answers(client: TestClient, method: str, path: s
     space = open_space(client) if "{space}" in path else ""
     response = client.request(method, path.format(space=space), json=body)
     assert response.status_code == status, response.text
+
+
+def test_a_busy_server_refuses_cleanly_and_the_visitor_can_try_again(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    space = f"/api/workspaces/{open_space(client)}"
+    finding = client.post(f"{space}/investigations", json={"text": LATE}).json()
+    order = {"investigation": finding["id"], "flaky": False}
+    real, full = Workspaces.check_room, True
+
+    def check_room(self: Workspaces, workspace: Workspace) -> None:
+        if full:
+            raise Busy
+        real(self, workspace)
+
+    monkeypatch.setattr(Workspaces, "check_room", check_room)
+    assert client.post(f"{space}/incidents", json=order).status_code == 503
+    full = False
+    incident = client.post(f"{space}/incidents", json=order).json()["incident"]
+    base = f"{space}/incidents/{incident}"
+    view = finish(client, base)
+    held = [ref for ref, square in zip(view["refs"], view["squares"], strict=True) if square == "h"]
+    ref = next(r for r in held if client.get(f"{base}/cases/{r}").json()["hold"]["can_approve"])
+    full = True
+    assert client.post(f"{base}/cases/{ref}/approve").status_code == 503
+    assert client.get(f"{base}/cases/{ref}").json()["hold"], "a refused approval must leave the case waiting"
+    full = False
+    assert client.post(f"{base}/cases/{ref}/approve").json() == {"ok": True}
+    assert finish(client, base)["counts"]["held"] == len(held) - 1
+
+
+def test_an_approval_during_a_worker_s_last_moments_is_not_stranded(tmp_path: Path, template: Path) -> None:
+    spaces = Workspaces(tmp_path, template)
+    workspace = spaces.create()
+    leaving = subprocess.Popen(["sleep", "0.4"])  # has finished the incident, and is still shutting down
+    workspace.worker = Worker(leaving, 1)
+    spaces.start_worker(workspace, 1, after_finish=True)
+    try:
+        assert workspace.worker.process is not leaving and leaving.poll() == 0
+    finally:
+        spaces.stop()
 
 
 def test_no_fault_opens_no_incident(client: TestClient) -> None:

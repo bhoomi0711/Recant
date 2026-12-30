@@ -216,11 +216,13 @@ def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE)
             if held.stage != "held":
                 return problem(409, "changed", "This booking is no longer waiting for a decision.")
             if choice == "approve":
+                spaces.check_room(workspace)  # before the decision is saved, so a refusal changes nothing
+                was_finished = store.incident(iid).status == "finished"
                 try:
                     review.approve(store, provider, held)
                 except review.NothingToApprove:
                     return problem(409, "nothing", "Recant has no amount to offer for this booking.")
-                spaces.start_worker(workspace, iid)
+                spaces.start_worker(workspace, iid, after_finish=was_finished)
             elif choice == "dismiss":
                 review.dismiss(store, held)
             else:

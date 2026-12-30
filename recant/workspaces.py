@@ -153,12 +153,18 @@ class Workspaces:
 
     # --- workers -------------------------------------------------------------------------------
 
-    def start_worker(self, workspace: Workspace, incident_id: int) -> None:
+    def check_room(self, workspace: Workspace) -> None:
+        others = [w for w in list(self._open.values()) if w is not workspace]
+        if sum(bool(w.worker and w.worker.alive) for w in others) >= self.worker_limit:
+            raise Busy
+
+    def start_worker(self, workspace: Workspace, incident_id: int, after_finish: bool = False) -> None:
         with workspace.lock:
             if workspace.worker and workspace.worker.alive:
-                return
-            if sum(bool(w.worker and w.worker.alive) for w in list(self._open.values())) >= self.worker_limit:
-                raise Busy
+                if not after_finish:
+                    return  # it will find the new work itself
+                workspace.worker.process.wait(10)  # it has finished and is shutting down, so it will not
+            self.check_room(workspace)
             process = subprocess.Popen(
                 [sys.executable, "-m", "recant.worker", "--db", str(workspace.root / "recant.db"), "--workspace", workspace.id,
                  "--incident", str(incident_id), "--provider", f"http://127.0.0.1:{self._port}",
