@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recant: repair what the AI got wrong</title>
+<meta name="description" content="Recant finds airline passengers who were wrongly refused compensation by an AI agent, and pays each of them exactly once.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23181c20'/%3E%3Cpath d='M7 12h18M7 20h11' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M4 12h24' stroke='%23e5574a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="/static/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <strong>Recant</strong>
+  <span>Demo for Meridian Air, a fictional airline</span>
+  <span id="mode">Rules only, no AI model connected</span>
+</header>
+
+<main id="main">
+  <section id="ask" aria-labelledby="ask-title">
+    <h1 id="ask-title">An airline’s AI is refusing valid claims. Find the wrong rule, then repair the damage.</h1>
+    <div class="ask">
+      <form id="form">
+        <label for="complaint">A passenger’s complaint</label>
+        <textarea id="complaint" rows="5" maxlength="2000" required></textarea>
+        <button id="investigate" class="primary" type="submit">Investigate</button>
+        <span id="ask-status" class="quiet" role="status"></span>
+      </form>
+      <div class="others">
+        <h2>Other complaints</h2>
+        <ul id="examples"></ul>
+      </div>
+    </div>
+    <div id="finding" tabindex="-1" aria-live="polite"></div>
+  </section>
+
+  <section id="repair" aria-labelledby="rule-label" hidden>
+    <div class="top">
+      <div>
+        <h1 id="rule-label" class="label"></h1>
+        <p class="rule"><s id="rule-wrong"></s> <b id="rule-right"></b></p>
+      </div>
+      <div class="worker">
+        <p id="worker-state"></p>
+        <button id="worker-button" type="button"></button>
+      </div>
+    </div>
+    <p id="status" class="status" role="status"></p>
+
+    <dl class="numbers">
+      <div><dt>saw the wrong rule</dt><dd id="n-saw">0</dd></div>
+      <div><dt>outcome in doubt</dt><dd id="n-doubt">0</dd></div>
+      <div><dt>put right</dt><dd id="n-repaired">0</dd></div>
+      <div class="wide"><dt id="n-payments">in 0 payments, 0 repeated</dt><dd id="n-money">€0</dd></div>
+      <div><dt><button id="next-held" class="link" type="button" disabled>need a person</button></dt><dd id="n-held">0</dd></div>
+    </dl>
+
+    <div class="live">
+      <div>
+        <h2 id="squares-title">Every booking that saw the wrong rule</h2>
+        <div id="squares" role="group" aria-labelledby="squares-title"></div>
+        <ul class="legend" id="legend">
+          <li><i class="sq w"></i>Waiting</li><li><i class="sq g"></i>Not affected</li><li><i class="sq a"></i>In progress</li>
+          <li><i class="sq r"></i>Put right</li><li><i class="sq h"></i>Needs a person</li>
+          <li data-only="k" hidden><i class="sq k"></i>Was paid too much, keeps it</li>
+          <li data-only="n" hidden><i class="sq n"></i>No action taken</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What the agents just did</h2>
+        <ol id="feed" aria-live="off"></ol>
+      </div>
+    </div>
+
+    <section id="case" aria-label="Selected booking"></section>
+    <section id="result" aria-labelledby="result-title" hidden></section>
+  </section>
+</main>
+
+<footer>
+  <p>Recant is a demonstration, not legal advice. The law is real but simplified. The airline, passengers and messages are invented, and no real money or email is sent.</p>
+</footer>
+<div id="notice" role="alert" hidden></div>
+</body>
+</html>

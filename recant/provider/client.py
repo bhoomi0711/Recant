@@ -112,6 +112,9 @@ class ProviderClient:
         body = self._ask("summary", {})
         return Record(tuple(Payment.parse(p) for p in body["payments"]), tuple(body["emails"]))
 
+    def tally(self, reference: str) -> dict[str, int]:
+        return self._ask("tally", {"reference": reference})
+
     def configure(self, *, flaky: bool, staff: bool, seed: int) -> None:
         self._ask("settings", {"flaky": flaky, "staff": staff, "seed": seed})
 

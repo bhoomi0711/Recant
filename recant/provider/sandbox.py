@@ -85,6 +85,7 @@ class Sandbox:
             ("POST", "record"): self._record,
             ("POST", "summary"): self._summary,
             ("POST", "settings"): self._settings,
+            ("POST", "tally"): self._tally,
         }.get((method, route))
         if handler is None:
             return Reply(404, {"error": "no such route"})
@@ -179,6 +180,13 @@ class Sandbox:
         payments = [dict(r) for r in self.con.execute("SELECT * FROM payments ORDER BY id")]
         emails = [dict(r) for r in self.con.execute("SELECT id, key, booking FROM emails ORDER BY id")]
         return Reply(200, {"payments": payments, "emails": emails})
+
+    def _tally(self, body: dict[str, Any]) -> Reply:
+        """What one incident has sent so far. `repeated` counts second payments to the same booking."""
+        row = self.con.execute(
+            "SELECT COUNT(*) AS payments, COALESCE(SUM(amount_cents), 0) AS cents, COUNT(*) - COUNT(DISTINCT booking) AS repeated "
+            "FROM payments WHERE sent_by = 'recant' AND note = ?", (str(body["reference"]),)).fetchone()
+        return Reply(200, dict(row))
 
     def _settings(self, body: dict[str, Any]) -> Reply:
         self.configure(flaky=bool(body["flaky"]), staff=bool(body["staff"]), seed=int(body["seed"]))

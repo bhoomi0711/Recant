@@ -53,7 +53,7 @@ _NEW = {
 }
 
 STANDARD_ROWS: tuple[LawRow, ...] = (
-    LawRow("claim_deadline_months", 72, "Statute of Limitations 1957 (Ireland), section 11", IRISH_LIMIT,
+    LawRow("claim_deadline_months", 72, "Ireland’s Statute of Limitations 1957, section 11", IRISH_LIMIT,
            date(1957, 5, 2), date(1959, 1, 1), date(2005, 2, 17), date(2027, 10, 22)),
     LawRow("claim_deadline_months", 9, "Regulation 261/2004 as amended by 2026/2202, Article 7(9)", REG_2202, **_NEW),
     LawRow("storm_hotel_nights", None, "Regulation 261/2004, Article 9(1)(b), and McDonagh, C-12/11", MCDONAGH, **_OLD),

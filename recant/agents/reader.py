@@ -5,11 +5,22 @@ from __future__ import annotations
 from recant import reader_rules
 from recant.agents.context import Context, hold
 from recant.agents.tracer import in_doubt
+from recant.domain import euros
 from recant.reading import Reading
 from recant.safety import suspicious_phrase
 from recant.store import Case, Step
 
 NAME = "Reader"
+
+
+def _gist(reading: Reading) -> str:
+    claim = reading.claim
+    costs = [f"{euros(claim.meals_cents)} for meals"] if claim.meals_cents else []
+    if claim.hotel_cents:
+        nights = f" for {claim.hotel_nights} night{'s' * (claim.hotel_nights != 1)}" if claim.hotel_nights else ""
+        costs.append(f"{euros(claim.hotel_cents)} for a hotel{nights}")
+    kind = "a claim" if claim.is_claim else "a question"
+    return f"{kind}, with {' and '.join(costs)}" if costs else kind
 
 
 def read(ctx: Context, case: Case) -> Step:
@@ -29,11 +40,12 @@ def read(ctx: Context, case: Case) -> Step:
                 reading, by_model = answer, True
         readings[str(decision.id)] = reading.as_dict()
         if not reading.sure:
-            unsure = unsure or reading.doubts[0]
+            who = "the rules" if reading.source == "rules" else "the model"
+            unsure = unsure or f"{who} {reading.doubts[0]}"
     data = {"readings": readings, "suspicious": suspicious}
     if suspicious:
         return hold(NAME, f"the message contains an instruction to the system: “{suspicious}”", **data)
     if unsure:
-        return hold(NAME, f"the rules {unsure}, and no model reading was available", **data)
-    how = "a model read the message" if by_model else "the rules read the message with confidence"
-    return Step(NAME, "read", "working", f"In doubt, so {how}", data)
+        return hold(NAME, unsure + ("" if by_model else ", and no model reading was available"), **data)
+    who = "A model" if by_model else "The rules"
+    return Step(NAME, "read", "working", f"{who} read this as {_gist(Reading.from_dict(list(readings.values())[-1]))}", data)

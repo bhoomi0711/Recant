@@ -1,0 +1,172 @@
+"""Every visitor gets their own copy of the airline, and their own worker process."""
+
+from __future__ import annotations
+
+import os
+import re
+import secrets
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from recant.demo.generate import build
+from recant.provider.client import ProviderClient
+from recant.settings import Pace
+from recant.store import Store
+
+_ID = re.compile(r"[a-f0-9]{16}")
+IDLE_SECONDS = 2 * 60 * 60
+
+
+class Expired(LookupError):
+    """The workspace is gone. The free host loses its files whenever it restarts."""
+
+
+class Busy(RuntimeError):
+    """Too many visitors are using the demo at once."""
+
+
+@dataclass(slots=True)
+class Worker:
+    process: subprocess.Popen[bytes]
+    incident_id: int
+    killed: bool = False
+
+    @property
+    def alive(self) -> bool:
+        return self.process.poll() is None
+
+
+@dataclass(slots=True)
+class Workspace:
+    id: str
+    root: Path
+    last_seen: float
+    worker: Worker | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock)  # one start or kill at a time
+
+    def store(self) -> Store:
+        return Store(self.root / "recant.db")
+
+
+class Workspaces:
+    def __init__(self, root: Path, template: Path | None = None, *, limit: int = 40, worker_limit: int = 4,
+                 pace: Pace = Pace(payment_seconds=0.33, screening_seconds=0.06)) -> None:
+        self.root, self.limit, self.worker_limit, self.pace = root / "workspaces", limit, worker_limit, pace
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.template = template or root / "template"
+        if not (self.template / "answer_key.json").exists():
+            build(self.template)
+        self._open: dict[str, Workspace] = {}
+        self._lock = threading.Lock()
+        self._secret = secrets.token_hex(24)  # made fresh each start, never leaves this machine
+        self._port = _free_port()
+        self._provider: subprocess.Popen[bytes] | None = None
+        self._stopping = threading.Event()
+
+    # --- the provider process ------------------------------------------------------------------
+
+    def start(self) -> None:
+        self._start_provider()
+        threading.Thread(target=self._watch, daemon=True).start()
+
+    def _start_provider(self) -> None:
+        self._provider = subprocess.Popen(
+            [sys.executable, "-m", "recant.provider.server", "--root", str(self.root), "--port", str(self._port)], env=self._env())
+
+    def _watch(self) -> None:
+        while not self._stopping.wait(2.0):
+            if self._provider and self._provider.poll() is not None:
+                self._start_provider()
+            self._sweep()
+
+    def stop(self) -> None:
+        self._stopping.set()
+        for workspace in list(self._open.values()):
+            if workspace.worker and workspace.worker.alive:
+                workspace.worker.process.kill()
+        if self._provider:
+            self._provider.kill()
+
+    def _env(self) -> dict[str, str]:
+        return {**os.environ, "RECANT_PROVIDER_SECRET": self._secret}
+
+    def provider(self, workspace: Workspace) -> ProviderClient:
+        return ProviderClient(f"http://127.0.0.1:{self._port}/{workspace.id}/", self._secret)
+
+    # --- workspaces ----------------------------------------------------------------------------
+
+    def create(self) -> Workspace:
+        with self._lock:
+            if len(self._open) >= self.limit and not self._drop_oldest():
+                raise Busy
+            workspace = Workspace(secrets.token_hex(8), self.root, time.monotonic())
+            workspace.root = self.root / workspace.id
+            workspace.root.mkdir()
+            for name in ("recant.db", "provider.db"):  # the answer key stays behind, out of a worker's reach
+                shutil.copyfile(self.template / name, workspace.root / name)
+            self._open[workspace.id] = workspace
+            return workspace
+
+    def get(self, workspace_id: str) -> Workspace:
+        workspace = self._open.get(workspace_id) if _ID.fullmatch(workspace_id) else None
+        if workspace is None or not workspace.root.exists():
+            raise Expired(workspace_id)
+        workspace.last_seen = time.monotonic()
+        return workspace
+
+    def _drop_oldest(self) -> bool:
+        idle = [w for w in self._open.values() if not (w.worker and w.worker.alive) and time.monotonic() - w.last_seen > 60]
+        if not idle:
+            return False
+        self._delete(min(idle, key=lambda w: w.last_seen))
+        return True
+
+    def _sweep(self) -> None:
+        with self._lock:
+            for workspace in [w for w in self._open.values() if time.monotonic() - w.last_seen > IDLE_SECONDS]:
+                self._delete(workspace)
+
+    def _delete(self, workspace: Workspace) -> None:
+        if workspace.worker and workspace.worker.alive:
+            workspace.worker.process.kill()
+            workspace.worker.process.wait()
+        self._open.pop(workspace.id, None)
+        shutil.rmtree(workspace.root, ignore_errors=True)
+
+    # --- workers -------------------------------------------------------------------------------
+
+    def start_worker(self, workspace: Workspace, incident_id: int) -> None:
+        with workspace.lock:
+            if workspace.worker and workspace.worker.alive:
+                return
+            if sum(bool(w.worker and w.worker.alive) for w in list(self._open.values())) >= self.worker_limit:
+                raise Busy
+            process = subprocess.Popen(
+                [sys.executable, "-m", "recant.worker", "--db", str(workspace.root / "recant.db"), "--workspace", workspace.id,
+                 "--incident", str(incident_id), "--provider", f"http://127.0.0.1:{self._port}",
+                 "--pace", str(self.pace.payment_seconds), "--screening-pace", str(self.pace.screening_seconds)], env=self._env())
+            workspace.worker = Worker(process, incident_id)
+
+    def kill_worker(self, workspace: Workspace) -> int | None:
+        """SIGKILL, so the worker gets no chance to tidy up. Returns the dead process's id."""
+        with workspace.lock:
+            worker = workspace.worker
+            if not worker or not worker.alive:
+                return None
+            os.kill(worker.process.pid, signal.SIGKILL)
+            worker.process.wait()
+            worker.killed = True
+            return worker.process.pid
+
+
+def _free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])

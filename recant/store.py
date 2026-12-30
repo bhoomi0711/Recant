@@ -342,6 +342,18 @@ class Store:
                                     (incident_id, stage))
         return [self._case(r) for r in rows]
 
+    def board(self, incident_id: int) -> list[tuple[str, str, bool]]:
+        """Just enough to draw the squares: (booking, status, suspicious) in a fixed order."""
+        return [(r["booking"], r["status"], bool(r["suspicious"])) for r in self.con.execute(
+            "SELECT booking, status, json_extract(data, '$.suspicious') AS suspicious FROM cases "
+            "WHERE incident_id = ? ORDER BY id", (incident_id,))]
+
+    def case_for(self, incident_id: int, booking: str) -> Case:
+        row = self.con.execute("SELECT * FROM cases WHERE incident_id = ? AND booking = ?", (incident_id, booking)).fetchone()
+        if row is None:
+            raise LookupError(booking)
+        return self._case(row)
+
     def case(self, case_id: int) -> Case:
         row = self.con.execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
         if row is None:

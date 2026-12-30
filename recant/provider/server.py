@@ -68,13 +68,19 @@ def make_handler(root: Path, secret: str) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request: object, client_address: object) -> None:
+        """A killed worker drops its connection mid-sentence. That is expected, so say nothing."""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--port", type=int, required=True)
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(args.root, os.environ["RECANT_PROVIDER_SECRET"]))
-    server.daemon_threads = True
+    server = Server(("127.0.0.1", args.port), make_handler(args.root, os.environ["RECANT_PROVIDER_SECRET"]))
     server.serve_forever()
 
 

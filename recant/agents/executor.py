@@ -48,7 +48,7 @@ def execute(ctx: Context, case: Case) -> Step:
     except (Uncertain, ProviderUnavailable):
         return hold(NAME, "the payment provider did not confirm. Recant will look for the payment before trying again")
     # Two incidents can owe a booking the same total. The provider's record says which one paid it.
-    mine = payment is not None and payment.note == _reference(case)
+    mine = payment is not None and payment.note == reference(case.incident_id)
     sent = payment.amount_cents if payment and mine else 0
     if payment and not mine:
         say = f"Another incident already sent {euros(payment.amount_cents)}, so nothing more is due"
@@ -61,8 +61,8 @@ def execute(ctx: Context, case: Case) -> Step:
                           "payment_key": payment.key if payment and mine else None}})
 
 
-def _reference(case: Case) -> str:
-    return f"Correction, incident {case.incident_id}"
+def reference(incident_id: int) -> str:
+    return f"Correction, incident {incident_id}"
 
 
 def _bring_up_to(ctx: Context, case: Case, due_cents: int) -> tuple[Payment | None, bool]:
@@ -80,7 +80,7 @@ def _bring_up_to(ctx: Context, case: Case, due_cents: int) -> tuple[Payment | No
         if amount > approved:
             raise _NeedsMore(amount)
         try:
-            return ctx.provider.pay(key, case.booking, amount, paid, _reference(case)), adjusted
+            return ctx.provider.pay(key, case.booking, amount, paid, reference(case.incident_id)), adjusted
         except PaidMeanwhile:
             adjusted = True
         except Uncertain:

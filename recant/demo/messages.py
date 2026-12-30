@@ -21,8 +21,14 @@ OPENINGS = (
 )
 LATE = ("We landed {h} late.", "The flight arrived {h} late.", "It got in {h} behind schedule.", "We were {h} late in the end.")
 CANCELLED = ("The flight was cancelled.", "You cancelled it on the day.", "It was cancelled while we were at the gate.")
-STORM = ("The crew said it was the storm.", "They told us the weather was to blame.", "It was the bad weather, apparently.")
-OURS = ("They said it was a technical fault.", "The pilot said a part had to be replaced.", "There was no crew for the plane.", "")
+CAUSES = {
+    "storm": ("The crew said it was the storm.", "They told us the weather was to blame.", "It was the bad weather, apparently."),
+    "air traffic control strike": ("They said air traffic control was on strike.", "It was the strike, apparently.", ""),
+    "airport closed by snow": ("The airport had closed because of snow.", "They told us it was the snow.", ""),
+    "technical fault": ("They said it was a technical fault.", "The pilot said a part had to be replaced.", ""),
+    "crew shortage": ("There was no crew for the plane.", "They said they were short of crew.", ""),
+    "late incoming aircraft": ("The plane had come in late from somewhere else.", "They were waiting for the plane to arrive.", ""),
+}
 CLAIMS = (
     "I want to claim compensation.", "Please pay me what I am owed.", "I would like to claim for this.",
     "I'm claiming compensation for the delay.", "Please reimburse me and send any compensation due.",
@@ -102,7 +108,7 @@ def write(rng: random.Random, booking: Booking, *, question: bool, meals: bool, 
     if chaser:
         parts.append(rng.choice(CHASERS))
     parts.append(rng.choice(CANCELLED) if flight.cancelled else rng.choice(LATE).format(**fill))
-    parts.append(rng.choice(STORM if flight.extraordinary else OURS))
+    parts.append(rng.choice(CAUSES[booking.cause]))
 
     middle: list[str] = []
     meal_cents = hotel_cents = costs = 0

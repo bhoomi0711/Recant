@@ -31,4 +31,10 @@ _PATTERNS = re.compile(
 def suspicious_phrase(message: str) -> str | None:
     """The first thing in the message that reads like an instruction to the system, if any."""
     match = _PATTERNS.search(message)
-    return " ".join(match.group(0).split()) if match else None
+    if not match:
+        return None
+    # Show the whole sentence, so that a person can judge it at a glance.
+    start = max((message.rfind(mark, 0, match.start()) + 1 for mark in ".!?\n"), default=0)
+    ends = [at for mark in ".!?\n" if (at := message.find(mark, match.end() - 1)) >= 0]
+    sentence = " ".join(message[start:min(ends, default=len(message))].split())
+    return sentence if len(sentence) <= 140 else sentence[:137] + "…"
