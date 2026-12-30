@@ -402,8 +402,8 @@ function holdBox(view) {
     loadCase();
   };
   const offer = !h.can_approve ? "Recant cannot work out a remedy here, so this one needs handling by hand."
-    : h.partial ? `Recant can only vouch for ${h.amount ? h.amount : "the correction itself"}. The other expenses need handling by hand.`
     : h.suspicious && h.amount ? `The flight and the receipts support ${h.amount}, whatever the message asks for. If you approve, Recant sends that and no more.`
+    : h.partial ? `Recant can only vouch for ${h.amount ? h.amount : "the correction itself"}. The other expenses need handling by hand.`
     : h.amount ? `If you approve, Recant sends up to ${h.amount}.` : "If you approve, Recant sends a correction email and no money.";
   const warning = h.above_limit ? " This is more than Recant may send without a person, so check the receipts." : "";
   const approve = h.can_approve && el("button", { className: "primary", type: "button", id: "approve" }, h.amount ? `Approve ${h.amount}` : "Approve the email");

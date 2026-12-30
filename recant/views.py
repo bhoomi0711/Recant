@@ -80,7 +80,7 @@ def case_view(store: Store, provider: ProviderClient, incident: Incident, case: 
     for d in file.decisions:
         reading = readings.get(str(d.id))
         after = replayed.get(d.id)
-        least = "At least: " if offer.get("partial") and after else ""  # some expenses are left out
+        least = "At least: " if offer.get("partial") and after and not case.data.get("suspicious") else ""  # some expenses are left out
         decisions.append({
             "id": d.id, "at": d.decided_at.isoformat(), "message": d.message, "reply": d.reply, "receipts": [euros(r) for r in d.receipts],
             "facts_logged": d.facts is not None,
