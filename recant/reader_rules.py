@@ -22,7 +22,13 @@ _OTHER = (r"tickets?|fares?|parking|baggage|luggage|suitcase|compensation|owed|e
 # These mean a figure may not be a simple cost: a price each, a sum of others, or money received.
 _UNCLEAR = (r"vouchers?|per|each|apiece|total|altogether|in\s+all|a\s+day|a\s+night|nightly|a\s+head|about|around|roughly|"
             r"approximately|nearly|almost|refunded|reimbursed|already\s+(?:paid|gave)|gave\s+me|split|half|between\s+us|instead|"
+            r"allowance|maximum|minimum|limit|up\s+to|at\s+least|should|would|could|seems?|fair|"
             r"(?:did\s?n[o']?t|never|not)\s+(?:pay|paid|spend|spent|cost)")
+# Someone else may have paid already. One such phrase anywhere puts every cost in doubt.
+_PAID_BACK = re.compile(
+    r"\binsur(?:er|ers|ance)\b|\bemployer\b|\bmy\s+(?:company|work|boss|bank)\b|\ballowance\b|\bcovered\s+(?:it|that|this|my|the|our|by|everything)\b"
+    r"|\b(?:already|has|have|had|was|were|been|got)\s+(?:\w+\s+)?(?:covered|reimbursed|refunded|repaid|paid\s+back)\b|\bpaid\s+(?:it|that|me|us)\s+back\b"
+    r"|\b(?:airline|airport|you|they|staff|crew)\s+(?:have\s+|has\s+|had\s+)?(?:already\s+)?(?:paid|covered|reimbursed|refunded)\b", re.IGNORECASE)
 _CATEGORIES = {name: re.compile(rf"\b(?:{words})\b", re.IGNORECASE)
                for name, words in {"meals": _FOOD, "hotel": _HOTEL, "other": _OTHER}.items()}
 _UNCLEAR_RE = re.compile(rf"\b(?:{_UNCLEAR})\b", re.IGNORECASE)
@@ -89,6 +95,9 @@ def read(message: str) -> Reading:
         else:
             totals[category] += figure.cents
             quotes.append(Quote(category, words, figure.cents))
+
+    if (totals["meals"] or totals["hotel"]) and (paid_back := _PAID_BACK.search(message)):
+        doubts.append(f"cannot tell whether someone else already paid (“{paid_back.group(0)}”)")
 
     stays = {count: text for count, text in figures.nights(message)}
     nights: int | None = None

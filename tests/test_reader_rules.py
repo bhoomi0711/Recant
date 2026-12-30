@@ -40,6 +40,7 @@ def test_confident_readings(message: str, claim: Claim) -> None:
     "The hotel was €100 a night for five nights.", "Meals came to €60 in total, €20 each.", "I spent 35 on food.",
     "Dinner was £30.", "The hotel restaurant charged me €40.", "Dinner was about €30.", "Food was €1.23.456.",
     "The hotel was €300 for two nights, or maybe three nights.", "I never paid €50 for food.",
+    "The meal limit is €80 and I ate at a cafe.", "Dinner was €30. My employer paid it back.", "Your staff already paid my €40 dinner.",
 ])
 def test_the_rules_say_so_when_a_figure_cannot_be_placed(message: str) -> None:
     assert not read(message + CLAIM).sure

@@ -1,8 +1,8 @@
 """Spotting passenger messages that try to give instructions to the system.
 
 This is deliberately broad: a false alarm costs a person one minute, a miss could cost money. It is
-only the first defence. The amounts are always calculated by code, so even an instruction that gets
-past this list cannot raise a payment above what the law gives.
+only the first defence. If an instruction gets past this list, it still cannot set an amount: code works
+out compensation from the flight, and every expense needs a receipt that matches it to the cent.
 """
 
 from __future__ import annotations

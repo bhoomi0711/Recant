@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -28,6 +29,21 @@ class Reading:
     @property
     def sure(self) -> bool:
         return not self.doubts
+
+    @property
+    def costs(self) -> tuple[Quote, ...]:
+        """Every expense in the claim, each with the words it came from."""
+        return tuple(q for q in self.quotes if q.kind in ("meals", "hotel"))
+
+    def without_receipt(self, receipts: Sequence[int]) -> tuple[Quote, ...]:
+        """The expenses that no receipt matches to the cent. Each receipt can back only one."""
+        left, unbacked = list(receipts), []
+        for cost in self.costs:
+            if cost.value in left:
+                left.remove(cost.value)
+            else:
+                unbacked.append(cost)
+        return tuple(unbacked)
 
     def as_dict(self) -> dict[str, Any]:
         return {

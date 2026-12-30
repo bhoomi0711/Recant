@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from recant.agents.context import readings_of
@@ -9,6 +10,7 @@ from recant.domain import Claim, euros
 from recant.provider.client import ProviderClient
 from recant.reading import Reading
 from recant.replay import Replayer
+from recant.settings import Limits
 from recant.store import Case, Step, Store
 
 
@@ -21,14 +23,26 @@ class Proposal:
     amount_cents: int
     due_cents: int
     paid_cents: int
-    partial: bool  # leaves out expenses that nobody could read with confidence
+    partial: bool  # leaves out expenses that could not be read, or that no receipt matches
+    above_limit: bool  # more than Recant may send without a person
 
 
-def _usable(reading: Reading, replayer: Replayer, nights_matter: bool) -> tuple[Reading, bool]:
-    """Drop expenses we could not read. Compensation does not depend on them."""
-    if reading.sure and not nights_matter:
+def _usable(reading: Reading, nights_matter: bool, receipts: Sequence[int]) -> tuple[Reading, bool]:
+    """Drop expenses that we could not read or that no receipt matches. Compensation does not depend on them."""
+    claim = reading.claim
+    if not reading.sure or nights_matter or claim.meals_cents + claim.hotel_cents != sum(q.value for q in reading.costs):
+        return Reading(Claim(claim.is_claim), (), reading.source, (), reading.saved), True
+    unbacked = list(reading.without_receipt(receipts))
+    if not unbacked:
         return reading, False
-    return Reading(Claim(reading.claim.is_claim), (), reading.source, (), reading.saved), True
+    kept = []
+    for quote in reading.quotes:
+        if quote in unbacked:
+            unbacked.remove(quote)
+        else:
+            kept.append(quote)
+    meals, hotel = (sum(q.value for q in kept if q.kind == kind) for kind in ("meals", "hotel"))
+    return Reading(Claim(claim.is_claim, meals, hotel, claim.hotel_nights), tuple(kept), reading.source, (), reading.saved), True
 
 
 def propose(store: Store, provider: ProviderClient, case: Case) -> tuple[Proposal, dict[str, object]]:
@@ -47,13 +61,16 @@ def propose(store: Store, provider: ProviderClient, case: Case) -> tuple[Proposa
             # Only the log can say which it was, and only when it reproduces.
             reading = Reading(Claim(str(decision.outcome.kind) != "info"), (), reading.source, ("unread",), reading.saved)
         matters = replayer.nights_matter(decision, file.booking.flight, reading.claim)
-        readings[decision.id], dropped = _usable(reading, replayer, matters)
+        readings[decision.id], dropped = _usable(reading, matters, decision.receipts)
         partial = partial or dropped
     verdict = replayer.verdict(file, readings)
     if not verdict.improved:
         raise NothingToApprove(case.booking)
     paid = provider.balances([case.booking])[case.booking]
-    proposal = Proposal(max(0, verdict.due_cents - paid), verdict.due_cents, paid, partial)
+    amount, limits = max(0, verdict.due_cents - paid), Limits()
+    expenses = max((r.claim.meals_cents + r.claim.hotel_cents for r in readings.values()), default=0)
+    above = amount > limits.remedy_cents or expenses > limits.expenses_cents
+    proposal = Proposal(amount, verdict.due_cents, paid, partial, above)
     data: dict[str, object] = {
         "readings": {str(k): r.as_dict() for k, r in readings.items()}, "verdict": verdict.as_dict(),
         "plan": {"remedy": "pay" if proposal.amount_cents else "email", "due_cents": proposal.due_cents,

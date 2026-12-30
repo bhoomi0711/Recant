@@ -23,6 +23,7 @@ from recant.store import Store
 
 _ID = re.compile(r"[a-f0-9]{16}")
 IDLE_SECONDS = 2 * 60 * 60
+QUIET_SECONDS = 5 * 60  # reading the page sends nothing, so do not mistake a reader for someone who left
 
 
 class Expired(LookupError):
@@ -49,6 +50,7 @@ class Workspace:
     id: str
     root: Path
     last_seen: float
+    visitor: str = ""
     worker: Worker | None = None
     provider: ProviderClient | None = None  # kept open, because building a client per request is slow
     lock: threading.Lock = field(default_factory=threading.Lock)  # one start or kill at a time
@@ -58,9 +60,9 @@ class Workspace:
 
 
 class Workspaces:
-    def __init__(self, root: Path, template: Path | None = None, *, limit: int = 40, worker_limit: int = 4,
+    def __init__(self, root: Path, template: Path | None = None, *, limit: int = 60, per_visitor: int = 6, worker_limit: int = 4,
                  pace: Pace = DEMO_PACE) -> None:
-        self.root, self.limit, self.worker_limit, self.pace = root / "workspaces", limit, worker_limit, pace
+        self.root, self.limit, self.per_visitor, self.worker_limit, self.pace = root / "workspaces", limit, per_visitor, worker_limit, pace
         self.root.mkdir(parents=True, exist_ok=True)
         for left in self.root.iterdir():  # nobody can reach a workspace from before a restart
             if left.is_dir() and _ID.fullmatch(left.name):
@@ -71,6 +73,7 @@ class Workspaces:
             build(self.template)
         self._open: dict[str, Workspace] = {}
         self._lock = threading.Lock()
+        self._starting = threading.Lock()  # counting the workers and adding one must be a single step
         self._secret = secrets.token_hex(24)  # made fresh each start, never leaves this machine
         self._port = _free_port()
         self._provider: subprocess.Popen[bytes] | None = None
@@ -111,11 +114,15 @@ class Workspaces:
 
     # --- workspaces ----------------------------------------------------------------------------
 
-    def create(self) -> Workspace:
+    def create(self, visitor: str = "") -> Workspace:
         with self._lock:
+            # One visitor cannot crowd out the others: past a few workspaces, theirs replace their own.
+            theirs = [w for w in self._open.values() if w.visitor == visitor]
+            if visitor and len(theirs) >= self.per_visitor:
+                self._delete(min(theirs, key=lambda w: w.last_seen))
             if len(self._open) >= self.limit and not self._drop_oldest():
                 raise Busy
-            workspace = Workspace(secrets.token_hex(8), self.root, time.monotonic())
+            workspace = Workspace(secrets.token_hex(8), self.root, time.monotonic(), visitor)
             workspace.root = self.root / workspace.id
             workspace.root.mkdir()
             for name in ("recant.db", "provider.db"):  # the answer key stays behind, out of a worker's reach
@@ -131,7 +138,7 @@ class Workspaces:
         return workspace
 
     def _drop_oldest(self) -> bool:
-        idle = [w for w in self._open.values() if not (w.worker and w.worker.alive) and time.monotonic() - w.last_seen > 60]
+        idle = [w for w in self._open.values() if not (w.worker and w.worker.alive) and time.monotonic() - w.last_seen > QUIET_SECONDS]
         if not idle:
             return False
         self._delete(min(idle, key=lambda w: w.last_seen))
@@ -164,12 +171,13 @@ class Workspaces:
                 if not after_finish:
                     return  # it will find the new work itself
                 workspace.worker.process.wait(10)  # it has finished and is shutting down, so it will not
-            self.check_room(workspace)
-            process = subprocess.Popen(
-                [sys.executable, "-m", "recant.worker", "--db", str(workspace.root / "recant.db"), "--workspace", workspace.id,
-                 "--incident", str(incident_id), "--provider", f"http://127.0.0.1:{self._port}",
-                 "--models", str(self.models), "--pace", str(self.pace.payment_seconds), "--screening-pace", str(self.pace.screening_seconds)], env=self._env())
-            workspace.worker = Worker(process, incident_id)
+            with self._starting:
+                self.check_room(workspace)
+                process = subprocess.Popen(
+                    [sys.executable, "-m", "recant.worker", "--db", str(workspace.root / "recant.db"), "--workspace", workspace.id,
+                     "--incident", str(incident_id), "--provider", f"http://127.0.0.1:{self._port}",
+                     "--models", str(self.models), "--pace", str(self.pace.payment_seconds), "--screening-pace", str(self.pace.screening_seconds)], env=self._env())
+                workspace.worker = Worker(process, incident_id)
 
     def kill_worker(self, workspace: Workspace) -> int | None:
         """SIGKILL, so the worker gets no chance to tidy up. Returns the dead process's id."""

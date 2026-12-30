@@ -325,8 +325,8 @@ async function drawResult(result, models) {
   box.hidden = false;
   const saved = await api("benchmark").catch(() => null);
   if (saved && $("bench")) $("bench").textContent = `The same check on ${saved.seeds.length} other synthetic airlines, with a failing provider: ` +
-    `${saved.total.saw_wrong_rule.toLocaleString("en-IE")} bookings, ${plural(saved.total.wrong_payments, "wrong payment")}, ` +
-    `${plural(saved.total.duplicate_payments, "duplicate")}, ${saved.total.missed} missed without a flag. We wrote both the data and the rules.`;
+    `${saved.passengers.saw_a_wrong_rule.toLocaleString("en-IE")} passengers saw a wrong rule, ${plural(saved.cases.wrong_payments, "wrong payment")}, ` +
+    `${plural(saved.cases.duplicate_payments, "duplicate")}, ${saved.passengers.missed_or_wrong} missed without a flag. We wrote both the data and the rules.`;
 }
 
 // --- the selected booking ----------------------------------------------------------------------
@@ -375,7 +375,7 @@ function drawCase(view) {
     const reader = d.read_by ? (d.read_by === "rules" ? "Read by the rules" : `Read by ${d.read_by}${d.saved ? ", saved answer" : ""}`) : "";
     left.append(
       el("h3", {}, `What the passenger wrote on ${day(d.at)}`), el("p", { className: "words" }, ...highlight(d.message, d.quotes)),
-      el("p", { className: "quiet" }, [reader, plural(d.receipts, "receipt")].filter(Boolean).join(", ")),
+      el("p", { className: "quiet" }, [reader, d.receipts.length ? `${d.receipts.length > 1 ? "receipts" : "receipt"} for ${d.receipts.join(" and ")}` : "no receipts"].filter(Boolean).join(", ")),
       el("h3", {}, "What the airline’s AI answered"), el("p", { className: "words" }, d.reply));
     side.append(el("h3", {}, many ? `Outcome of request ${i + 1}` : "Outcome under each rule"),
       el("div", { className: "versus" },
@@ -402,14 +402,15 @@ function holdBox(view) {
     loadCase();
   };
   const offer = !h.can_approve ? "Recant cannot work out a remedy here, so this one needs handling by hand."
-    : h.partial ? `Recant can only vouch for ${h.amount ? h.amount + " in compensation" : "the correction itself"}. The expenses it could not read need handling by hand.`
-    : h.suspicious && h.amount ? `The law gives ${h.amount}, whatever the message asks for. If you approve, Recant sends that and no more.`
+    : h.partial ? `Recant can only vouch for ${h.amount ? h.amount : "the correction itself"}. The other expenses need handling by hand.`
+    : h.suspicious && h.amount ? `The flight and the receipts support ${h.amount}, whatever the message asks for. If you approve, Recant sends that and no more.`
     : h.amount ? `If you approve, Recant sends up to ${h.amount}.` : "If you approve, Recant sends a correction email and no money.";
+  const warning = h.above_limit ? " This is more than Recant may send without a person, so check the receipts." : "";
   const approve = h.can_approve && el("button", { className: "primary", type: "button", id: "approve" }, h.amount ? `Approve ${h.amount}` : "Approve the email");
   const skip = el("button", { className: "plain", type: "button", id: "dismiss" }, "Take no action");
   if (approve) approve.onclick = act("approve");
   skip.onclick = act("dismiss");
-  return el("div", { className: "hold" }, el("p", {}, el("b", {}, "Needs a person: "), h.reason + ". ", offer), el("div", { className: "actions" }, approve, skip));
+  return el("div", { className: "hold" }, el("p", {}, el("b", {}, "Needs a person: "), h.reason + ". ", offer + warning), el("div", { className: "actions" }, approve, skip));
 }
 
 // --- wiring ------------------------------------------------------------------------------------

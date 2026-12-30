@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from datetime import datetime
 
 from recant.agents import executor, planner, reader, replayer, skeptic, tracer, verifier
 from recant.agents.context import Brain, Context, hold
@@ -15,7 +16,7 @@ from recant.facts import LABELS, say
 from recant.provider.client import ProviderClient, ProviderUnavailable
 from recant.replay import Replayer
 from recant.settings import Limits, Pace
-from recant.store import Case, Step, Store
+from recant.store import Case, LeaseLost, Step, Store
 
 SCREEN_BATCH = 20
 CATCH_UP_SECONDS = 5.0
@@ -44,7 +45,9 @@ class Pipeline:
         incident = self.store.incident(self.incident_id)
         files = self.store.files_between(incident.started_at, incident.ended_at)
         first = Replayer(incident, frozenset(), self.store.history(), self.store.law())
-        ctx = Context(incident, tracer.affected(files, first), first, self.provider, self.limits, self.brain)
+        ctx = Context(incident, tracer.affected(files, first), first, self.provider, self.limits, self.brain,
+                      requests=lambda ref: self.store.file(ref, datetime.min, incident.ended_at).decisions,
+                      still_ours=lambda: self.store.check_lease(self.incident_id, self.owner))
         ctx.replayer = self._replayer(ctx)
         return ctx
 
@@ -77,6 +80,8 @@ class Pipeline:
         lease or the database still stops the worker."""
         try:
             return work()
+        except LeaseLost:
+            raise
         except Exception as error:
             return hold(agent, f"something unexpected went wrong ({type(error).__name__}), so nothing more was done")
 

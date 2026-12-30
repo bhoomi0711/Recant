@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from recant.domain import Decision
 from recant.provider.client import ProviderClient
 from recant.reading import Reading
 from recant.replay import Replayer
@@ -31,6 +32,8 @@ class Context:
     provider: ProviderClient
     limits: Limits
     brain: Brain | None = None
+    requests: Callable[[str], Sequence[Decision]] = lambda _: ()  # everything a booking ever asked, not only in this incident
+    still_ours: Callable[[], None] = lambda: None  # raises LeaseLost if another worker has taken over
 
 
 def readings_of(case: Case) -> dict[int, Reading]:

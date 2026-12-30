@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
+from recant import figures, reader_rules
 from recant.agents.context import Context, hold, readings_of
 from recant.domain import euros
 from recant.reading import Reading
@@ -13,6 +16,9 @@ NAME = "Skeptic"
 def _code_objection(ctx: Context, case: Case, readings: dict[int, Reading], spent_cents: int) -> str | None:
     if case.data.get("suspicious"):
         return f"the message contains an instruction to the system: “{case.data['suspicious']}”"
+    conflict = _different_costs(ctx, case, readings)
+    if conflict:  # checked even when nothing seems owed, because this is how an underpayment would hide
+        return conflict
     amount = case.data["plan"]["amount_cents"]
     if not amount:
         return None
@@ -24,9 +30,11 @@ def _code_objection(ctx: Context, case: Case, readings: dict[int, Reading], spen
         if reading is None:
             continue
         expenses = reading.claim.meals_cents + reading.claim.hotel_cents
-        costs = sum(q.kind in ("meals", "hotel") for q in reading.quotes)
-        if expenses and decision.receipts < costs:
-            return f"{costs} expense{'s' * (costs != 1)} claimed but {decision.receipts or 'no'} receipt{'s' * (decision.receipts != 1)} sent"
+        if expenses != sum(q.value for q in reading.costs):
+            return "the expenses do not add up to the figures quoted from the message"
+        unbacked = reading.without_receipt(decision.receipts)
+        if unbacked:
+            return f"no receipt matches the {euros(unbacked[0].value)} claimed"
         if expenses > ctx.limits.expenses_cents:
             return f"expenses of {euros(expenses)} are above the {euros(ctx.limits.expenses_cents)} automatic limit"
     if amount > ctx.limits.remedy_cents:
@@ -34,6 +42,22 @@ def _code_objection(ctx: Context, case: Case, readings: dict[int, Reading], spen
     if spent_cents + amount > ctx.limits.incident_cents:
         return f"this would pass the {euros(ctx.limits.incident_cents)} budget for one incident"
     return None
+
+
+def _different_costs(ctx: Context, case: Case, readings: dict[int, Reading]) -> str | None:
+    """Several requests are one journey, and normally repeat the same costs. If one names a cost that
+    another leaves out, both may be owed, and paying only the larger would quietly underpay."""
+    named: list[Counter[tuple[str, int]]] = []
+    for decision in ctx.requests(case.booking):
+        reading = readings.get(decision.id) or reader_rules.read(decision.message)
+        if not reading.sure and figures.money(decision.message)[0]:
+            return "another message on this booking has a cost that the rules could not read"
+        if reading.claim.is_claim and reading.costs:
+            named.append(Counter((q.kind, q.value) for q in reading.costs))
+    together: Counter[tuple[str, int]] = Counter()
+    for costs in named:
+        together |= costs
+    return "this passenger named different costs in different messages, so more may be owed" if named and together not in named else None
 
 
 def review(ctx: Context, case: Case, spent_cents: int) -> Step:

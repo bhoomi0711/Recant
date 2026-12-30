@@ -34,7 +34,7 @@ CREATE TABLE bookings (
   cancelled INTEGER NOT NULL, cause TEXT NOT NULL, extraordinary INTEGER NOT NULL, distance_km INTEGER NOT NULL);
 CREATE TABLE decisions (
   id INTEGER PRIMARY KEY, booking TEXT NOT NULL REFERENCES bookings(ref), decided_at TEXT NOT NULL,
-  message TEXT NOT NULL, receipts INTEGER NOT NULL, reply TEXT NOT NULL, outcome TEXT NOT NULL,
+  message TEXT NOT NULL, receipts TEXT NOT NULL, reply TEXT NOT NULL, outcome TEXT NOT NULL,
   amount_cents INTEGER NOT NULL, qualifies INTEGER NOT NULL, facts TEXT);
 CREATE INDEX decisions_by_time ON decisions(decided_at);
 CREATE INDEX decisions_by_booking ON decisions(booking);
@@ -209,7 +209,7 @@ class Store:
         with self.tx() as con:
             con.executemany(
                 "INSERT INTO decisions VALUES (?,?,?,?,?,?,?,?,?,?)",
-                [(d.id, d.booking, _iso(d.decided_at), d.message, d.receipts, d.reply, str(d.outcome.kind),
+                [(d.id, d.booking, _iso(d.decided_at), d.message, json.dumps(d.receipts), d.reply, str(d.outcome.kind),
                   d.outcome.amount_cents, d.outcome.qualifies,
                   json.dumps(d.facts.as_dict()) if d.facts else None) for d in decisions])
 
@@ -224,7 +224,7 @@ class Store:
         facts = Facts(**json.loads(r["facts"])) if r["facts"] else None
         outcome = Outcome(OutcomeKind(r["outcome"]), r["amount_cents"], bool(r["qualifies"]))
         return Decision(r["id"], r["booking"], datetime.fromisoformat(r["decided_at"]), r["message"],
-                        r["receipts"], r["reply"], outcome, facts)
+                        tuple(json.loads(r["receipts"])), r["reply"], outcome, facts)
 
     def files_between(self, start: datetime, end: datetime) -> dict[str, BookingFile]:
         """Every booking with a decision in the window, and those decisions. Two queries in total."""
@@ -393,6 +393,10 @@ class Store:
         for case, step in moves:
             case.stage, case.status, case.version = step.stage, step.status, case.version + 1
             case.data = {**case.data, **step.data}
+
+    def check_lease(self, incident_id: int, owner: str) -> None:
+        """Raises LeaseLost. Asked just before anything leaves for the provider."""
+        self._check_lease(self.con, incident_id, owner)
 
     def finish(self, incident_id: int, owner: str) -> bool:
         """Mark the incident finished, unless new work arrived in the meantime."""

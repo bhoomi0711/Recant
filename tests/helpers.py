@@ -72,7 +72,8 @@ class One:
     asked: datetime = datetime(2026, 12, 10, 12, 0)
     cancelled: bool = False
     storm: bool = False
-    receipts: int = 9
+    receipts: tuple[int, ...] | None = None  # by default, one for each cost
+    earlier: tuple[tuple[datetime, str, Claim, tuple[int, ...]], ...] = ()  # earlier requests, decided by the right rules
     staff_paid: int = 0
     log_facts: bool = True
 
@@ -93,8 +94,13 @@ def small_airline(root: Path, *cases: One) -> Airline:
         facts: Facts = RIGHT
         for key, value in one.wrong.items():
             facts = facts.with_value(key, value)
+        for when, message, claim, receipts in one.earlier:
+            first = decide(flight, claim, RIGHT, when.date())
+            decisions.append(Decision(len(decisions) + 1, ref, when, message, receipts, "reply", first, RIGHT))
+            payments.append((f"earlier:{ref}", ref, first.amount_cents, "airline", "Original claim", 0.0))
         outcome = decide(flight, one.claim, facts, one.asked.date())
-        decisions.append(Decision(n, ref, one.asked, one.message, one.receipts, "reply", outcome, facts if one.log_facts else None))
+        receipts = one.receipts if one.receipts is not None else tuple(c for c in (one.claim.meals_cents, one.claim.hotel_cents) if c)
+        decisions.append(Decision(len(decisions) + 1, ref, one.asked, one.message, receipts, "reply", outcome, facts if one.log_facts else None))
         if outcome.amount_cents:
             payments.append((f"original:{n}", ref, outcome.amount_cents, "airline", "Original claim", 0.0))
         if one.staff_paid:

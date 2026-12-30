@@ -62,6 +62,7 @@ def test_a_checked_reading() -> None:
     {**GOOD, "amounts": [*GOOD["amounts"], GOOD["amounts"][0]]},  # counts one twice
     {**GOOD, "amounts": [{**GOOD["amounts"][0], "quote": "€48 on food"}, *GOOD["amounts"][1:]]},  # quote not in the message
     {**GOOD, "amounts": [{**GOOD["amounts"][0], "amount": 480}, *GOOD["amounts"][1:]]},  # figure not in its quote
+    {**GOOD, "amounts": [{**GOOD["amounts"][0], "amount": 90}, GOOD["amounts"][1], {**GOOD["amounts"][2], "amount": 48}]},  # figures swapped
     {**GOOD, "nights": 6}, {**GOOD, "nights_quote": "six nights"}, {"intent": "claim"},
     {**GOOD, "amounts": [{**GOOD["amounts"][0], "amount": -48}, *GOOD["amounts"][1:]]},
 ])

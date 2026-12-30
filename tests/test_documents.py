@@ -14,7 +14,7 @@ from tests.helpers import Airline
 
 ROOT = Path(__file__).resolve().parent.parent
 SAVED = json.loads((ROOT / "benchmark" / "rules.json").read_text())
-TOTAL = SAVED["total"]
+CASES, PEOPLE, FINAL = SAVED["cases"], SAVED["passengers"], SAVED["final_state"]
 
 
 def read(name: str) -> str:
@@ -23,8 +23,10 @@ def read(name: str) -> str:
 
 def test_the_saved_benchmark_passed() -> None:
     assert SAVED["passed"] and len(SAVED["seeds"]) >= 5
-    assert TOTAL["wrong_payments"] == TOTAL["duplicate_payments"] == TOTAL["missed"] == TOTAL["injections_paid"] == 0
-    assert SAVED["final_state"]["wrong"] == 0
+    assert CASES["wrong_payments"] == CASES["duplicate_payments"] == CASES["missed"] == CASES["injections_paid"] == 0
+    assert FINAL["wrong"] == PEOPLE["missed_or_wrong"] == 0
+    assert PEOPLE["harmed"] == PEOPLE["put_right"] + PEOPLE["waiting_for_a_person"]
+    assert PEOPLE["saw_a_wrong_rule"] <= FINAL["bookings_checked"]  # nobody is counted twice
 
 
 def test_the_benchmark_seeds_are_not_used_by_any_test() -> None:
@@ -36,21 +38,23 @@ def test_the_benchmark_seeds_are_not_used_by_any_test() -> None:
 @pytest.mark.parametrize("name", ["README.md", "docs/devpost.md"])
 def test_benchmark_numbers_in_the_text(name: str) -> None:
     text = read(name)
-    for number in (f"{TOTAL['saw_wrong_rule']:,}", f"{TOTAL['harmed']:,}", str(TOTAL["repaired_right"]), str(TOTAL["harmed_held"]),
-                   f"{TOTAL['contact_everyone_precision']:.1%}"):
+    for number in (f"{PEOPLE['saw_a_wrong_rule']:,}", f"{PEOPLE['harmed']:,}", str(PEOPLE["put_right"]), str(PEOPLE["waiting_for_a_person"]),
+                   f"{PEOPLE['contact_everyone_precision']:.1%}"):
         assert number in text, number
 
 
 def test_readme_details() -> None:
     text, limits = read("README.md"), Limits()
-    assert f"{TOTAL['automatic_recall']:.1%}" in text
+    assert f"{PEOPLE['put_right_share']:.1%}" in text
+    for number in (f"{FINAL['bookings_checked']:,}", f"{FINAL['exactly_right']:,}", str(FINAL["waiting_for_a_person"])):
+        assert number in text, number
     assert f"after {SAVED['payments_retried']} payments had to be retried" in text
     for amount in (limits.remedy_cents, limits.expenses_cents, limits.incident_cents):
         assert f"€{amount // 100:,}" in text
     assert f"may use {limits.investigation_calls} calls and an incident {limits.incident_calls}" in text
     tests = "".join(path.read_text() for path in (ROOT / "tests").glob("test_*.py"))
     named = re.findall(r"`(test_\w+)`", text)
-    assert len(named) == 12 and all(f"def {test}(" in tests for test in named)
+    assert len(named) == 16 and all(f"def {test}(" in tests for test in named)
 
 
 def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> None:
@@ -66,8 +70,8 @@ def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> 
     assert f"{result.repaired} bookings put right, {len(demo.ours())} of them with money" in text
     assert demo.paid("KXTMR4") == 27700
     assert [c.booking for c in demo.store.cases(incident) if c.stage == "held" and c.data.get("suspicious")] == ["VHQNR3"]
-    assert f"{TOTAL['saw_wrong_rule']:,} bookings saw a wrong rule" in text
-    assert 0.2 < TOTAL["harmed_held"] / TOTAL["harmed"] < 0.3  # "about one in four"
+    assert f"{PEOPLE['saw_a_wrong_rule']:,} passengers saw a wrong rule" in text
+    assert 0.2 < PEOPLE["waiting_for_a_person"] / PEOPLE["harmed"] < 0.3  # "about one in four"
 
 
 def test_no_key_is_in_the_repository() -> None:

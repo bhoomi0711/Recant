@@ -83,7 +83,7 @@ class Decision:
     booking: str
     decided_at: datetime
     message: str
-    receipts: int
+    receipts: tuple[int, ...]  # the total on each receipt in cents, as recorded by the airline's claim form
     reply: str
     outcome: Outcome
     facts: Facts | None  # None when the support agent failed to log what it used

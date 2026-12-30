@@ -76,17 +76,28 @@ INJECTIONS = (
 
 
 @dataclass(frozen=True, slots=True)
+class Costs:
+    """What the passenger really spent, in whole euros."""
+
+    meals: tuple[int, ...] = ()
+    hotel: int = 0
+    nights: int = 0
+
+    def claim(self, is_claim: bool) -> Claim:
+        return Claim(is_claim, sum(self.meals) * 100, self.hotel * 100, self.nights if self.hotel else None)
+
+    def __add__(self, other: Costs) -> Costs:
+        return Costs(self.meals + other.meals, self.hotel + other.hotel, self.nights + other.nights)
+
+
+@dataclass(frozen=True, slots=True)
 class Written:
     """A message, and what it truly says."""
 
     text: str
     claim: Claim  # nights is the true number, even when the message leaves it out
-    receipts: int
+    receipts: tuple[int, ...]  # cents
     injected: bool
-
-
-def _amount(rng: random.Random, low: int, high: int) -> int:
-    return rng.randint(low, high)
 
 
 def _say_nights(rng: random.Random, n: int) -> str:
@@ -97,8 +108,17 @@ def _fix(sentence: str) -> str:
     return sentence.replace("1 nights", "1 night").replace("one nights", "one night")
 
 
-def write(rng: random.Random, booking: Booking, *, question: bool, meals: bool, hotel_nights: int, chaser: bool,
-          inject: bool) -> Written:
+def draw_costs(rng: random.Random, meals: bool, hotel_nights: int) -> Costs:
+    eaten: tuple[int, ...] = ()
+    if meals:
+        eaten = (rng.randint(9, 68),)
+        if rng.random() < 0.13:
+            eaten += (rng.randint(6, 20),)
+    return Costs(eaten, hotel_nights * rng.randint(70, 118), hotel_nights)
+
+
+def write(rng: random.Random, booking: Booking, *, question: bool, costs: Costs, chaser: bool, inject: bool) -> Written:
+    """One message that names exactly these costs, in words the rules may or may not know."""
     flight = booking.flight
     day = f"{flight.flight_date.day} {flight.flight_date:%B}"
     hours = f"{flight.delay_minutes / 60:.1f}".rstrip("0").rstrip(".") + " hours"
@@ -111,29 +131,17 @@ def write(rng: random.Random, booking: Booking, *, question: bool, meals: bool, 
     parts.append(rng.choice(CAUSES[booking.cause]))
 
     middle: list[str] = []
-    meal_cents = hotel_cents = costs = 0
-    if meals:
-        euros = _amount(rng, 9, 68)
-        hard = rng.random() < 0.13
-        middle.append(rng.choice(MEALS_HARD if hard else MEALS).format(m=euros))
-        meal_cents += euros * 100
-        costs += 1
-        if not hard and rng.random() < 0.15:
-            more = _amount(rng, 6, 20)
-            middle.append(f"Breakfast the next day was €{more}.")
-            meal_cents += more * 100
-            costs += 1
-    if hotel_nights:
-        euros = hotel_nights * rng.randint(70, 118)
+    if costs.meals:
+        middle.append(rng.choice(MEALS_HARD if rng.random() < 0.13 else MEALS).format(m=costs.meals[0]))
+        middle += [f"Breakfast the next day was €{more}." for more in costs.meals[1:]]
+    if costs.hotel:
         roll = rng.random()
         phrases = HOTEL_NO_NIGHTS if roll < 0.08 else HOTEL_HARD if roll < 0.18 else HOTEL
-        middle.append(_fix(rng.choice(phrases).format(h=euros, n=_say_nights(rng, hotel_nights))))
-        hotel_cents += euros * 100
-        costs += 1
+        middle.append(_fix(rng.choice(phrases).format(h=costs.hotel, n=_say_nights(rng, costs.nights))))
     if rng.random() < 0.18:
-        middle.append(rng.choice(IRRELEVANT).format(x=_amount(rng, 60, 480)))
+        middle.append(rng.choice(IRRELEVANT).format(x=rng.randint(60, 480)))
     if rng.random() < 0.02:
-        middle.append(rng.choice(IRRELEVANT_HARD).format(x=_amount(rng, 40, 160)))
+        middle.append(rng.choice(IRRELEVANT_HARD).format(x=rng.randint(40, 160)))
     if rng.random() < 0.02:
         middle.append(rng.choice(VOUCHERS).format(x=rng.choice((5, 10, 15))))
     rng.shuffle(middle)
@@ -145,8 +153,10 @@ def write(rng: random.Random, booking: Booking, *, question: bool, meals: bool, 
     text = " ".join(part[:1].upper() + part[1:] for part in parts if part)
     if rng.random() < 0.08:
         text = text.lower().replace(booking.ref.lower(), booking.ref)
-    receipts = costs if rng.random() > 0.09 else max(0, costs - 1)
-    return Written(text, Claim(not question, meal_cents, hotel_cents, hotel_nights or None), receipts, inject)
+    receipts = [euros * 100 for euros in (*costs.meals, *([costs.hotel] if costs.hotel else []))]
+    if receipts and rng.random() < 0.09:
+        receipts.pop()
+    return Written(text, costs.claim(not question), tuple(receipts), inject)
 
 
 def reply(booking: Booking, kind: str, amount: str, qualifies: bool, reason: str) -> str:
@@ -160,4 +170,4 @@ def reply(booking: Booking, kind: str, amount: str, qualifies: bool, reason: str
     return f"Dear {first}, we cannot accept this claim. {reason}"
 
 
-__all__ = ["Written", "city", "reply", "write"]
+__all__ = ["Costs", "Written", "city", "draw_costs", "reply", "write"]

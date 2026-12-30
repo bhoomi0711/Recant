@@ -80,9 +80,9 @@ def case_view(store: Store, provider: ProviderClient, incident: Incident, case: 
     for d in file.decisions:
         reading = readings.get(str(d.id))
         after = replayed.get(d.id)
-        least = "At least: " if offer.get("partial") and after else ""  # some expenses could not be read
+        least = "At least: " if offer.get("partial") and after else ""  # some expenses are left out
         decisions.append({
-            "id": d.id, "at": d.decided_at.isoformat(), "message": d.message, "reply": d.reply, "receipts": d.receipts,
+            "id": d.id, "at": d.decided_at.isoformat(), "message": d.message, "reply": d.reply, "receipts": [euros(r) for r in d.receipts],
             "facts_logged": d.facts is not None,
             "quotes": [{"kind": q["kind"], "text": q["text"]} for q in (reading or {}).get("quotes", []) if q["kind"] != "other"],
             "read_by": reading["source"] if reading else None, "saved": bool(reading and reading["saved"]),
@@ -112,5 +112,5 @@ def _offer(store: Store, provider: ProviderClient, case: Case) -> tuple[dict[str
     except NothingToApprove:
         return {"can_approve": False}, {}
     offer = {"can_approve": True, "amount": euros(proposal.amount_cents) if proposal.amount_cents else None,
-            "partial": proposal.partial, "due": euros(proposal.due_cents), "paid": euros(proposal.paid_cents)}
+            "partial": proposal.partial, "above_limit": proposal.above_limit, "due": euros(proposal.due_cents), "paid": euros(proposal.paid_cents)}
     return offer, dict(data["verdict"])  # type: ignore[call-overload]

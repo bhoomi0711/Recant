@@ -12,6 +12,7 @@ jobs:
         with: {python-version: "3.13"}
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest
+      - run: python tests/sabotage.py
       - run: python -m recant.benchmark
 
   # The free host gives a tenth of a CPU and 512 MB, so the whole demo has to work inside that.

@@ -8,12 +8,15 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
+from recant import worker
+from recant.agents.executor import reference
 from recant.provider.client import ProviderClient
 from recant.store import Case, LeaseLost, StaleCase, Step, Store
 from tests.helpers import Airline
@@ -91,7 +94,9 @@ def test_a_crash_after_money_moves_but_before_the_checkpoint(airline: Airline, m
     assert airline.case(incident, ref).stage == "approved"  # money moved, and our own records do not know
     airline.run(incident)
     assert sum(key == seen[0] for key, _ in airline.ours()) == 1
-    assert airline.case(incident, ref).status == "repaired"
+    case = airline.case(incident, ref)
+    assert case.status == "repaired"
+    assert case.data["sent"]["payment_key"] == seen[0] and case.data["sent"]["amount_cents"] > 0  # found, not forgotten
     result = airline.score(incident)
     assert (result.duplicate_payments, result.wrong_payments, result.missed) == (0, 0, 0)
 
@@ -132,6 +137,47 @@ def test_a_worker_that_lost_its_lease_cannot_write(airline: Airline) -> None:
     with pytest.raises(LeaseLost):
         airline.store.advance([(case, Step("Reader", "read", "working", "late"))], "old")
     assert airline.case(incident, "KXTMR4").stage == "traced"
+
+
+def test_the_heartbeat_keeps_a_slow_worker_in_charge(airline: Airline, monkeypatch: pytest.MonkeyPatch) -> None:
+    incident, stop = airline.open("claim_deadline_months"), threading.Event()
+    monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.05)
+    airline.store.acquire(incident, "slow", 0.4)
+    beat = threading.Thread(target=worker._heartbeat, args=(str(airline.root / "recant.db"), incident, "slow", stop))
+    beat.start()
+    time.sleep(0.6)  # longer than the lease it started with
+    taken = airline.store.acquire(incident, "impatient", 30)
+    stop.set()
+    beat.join()
+    assert not taken
+
+
+@pytest.mark.parametrize("damage", ["DELETE FROM payments WHERE key LIKE 'recant:KXTMR4:%'", "DELETE FROM emails WHERE booking = 'KXTMR4'",
+                                    "UPDATE payments SET amount_cents = 100 WHERE key LIKE 'recant:KXTMR4:%'"])
+def test_a_case_is_not_closed_when_the_provider_s_records_disagree(airline: Airline, monkeypatch: pytest.MonkeyPatch, damage: str) -> None:
+    incident = airline.open("claim_deadline_months")
+    real_send = ProviderClient.send_email
+
+    def send_then_lose(self: ProviderClient, key: str, booking: str, *args: str) -> None:
+        real_send(self, key, booking, *args)
+        if booking == "KXTMR4":
+            airline.sandbox.con.execute(damage)
+
+    monkeypatch.setattr(ProviderClient, "send_email", send_then_lose)
+    airline.run(incident)
+    assert airline.case(incident, "KXTMR4").stage == "held"
+
+
+def test_the_scorer_notices_a_second_payment_under_another_key(airline: Airline) -> None:
+    incident = airline.open("claim_deadline_months")
+    airline.run(incident)
+    assert airline.score(incident).wrong_payments == 0
+    for key, cents in airline.ours()[:3]:
+        ref = key.split(":")[1]
+        airline.provider.pay(key + ":again", ref, cents, airline.paid(ref), reference(incident))
+    airline.provider.pay("recant:NWYLD8:500", "NWYLD8", 500, airline.paid("NWYLD8"), reference(incident))  # owed nothing
+    result = airline.score(incident)
+    assert (result.duplicate_payments, result.wrong_payments) == (3, 4)
 
 
 def _one_case(airline: Airline) -> tuple[Store, Case]:

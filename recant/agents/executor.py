@@ -79,6 +79,7 @@ def _bring_up_to(ctx: Context, case: Case, due_cents: int) -> tuple[Payment | No
             return None, adjusted
         if amount > approved:
             raise _NeedsMore(amount)
+        ctx.still_ours()
         try:
             return ctx.provider.pay(key, case.booking, amount, paid, reference(case.incident_id)), adjusted
         except PaidMeanwhile:
@@ -93,6 +94,7 @@ def _bring_up_to(ctx: Context, case: Case, due_cents: int) -> tuple[Payment | No
 
 def _send_email(ctx: Context, key: str, booking: str, recipient: str, subject: str, body: str) -> None:
     for attempt in range(ctx.limits.payment_attempts):
+        ctx.still_ours()
         try:
             return ctx.provider.send_email(key, booking, recipient, subject, body)
         except Uncertain:

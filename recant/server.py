@@ -16,6 +16,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from recant import env, review, views
 from recant.agents.investigator import investigate, open_incident
@@ -50,6 +51,36 @@ class RateLimit:
             return tokens >= 1
 
 
+class BodyLimit:
+    """Counts the bytes that really arrive, because a caller can leave the length out or lie about it."""
+
+    def __init__(self, app: ASGIApp, limit: int = 20_000) -> None:
+        self.app, self.limit = app, limit
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        body, more = bytearray(), True
+        while more:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return None
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > self.limit:
+                return await problem(413, "too_large", "That message is too long.")(scope, receive, send)
+        given = False
+
+        async def replay() -> Message:
+            nonlocal given
+            if given:
+                return await receive()
+            given = True
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        await self.app(scope, replay, send)
+
+
 class Complaint(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 
@@ -80,7 +111,10 @@ def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE)
     app = FastAPI(title="Recant", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
     def visitor(request: Request) -> str:
-        # Render's proxy appends the real address last. Earlier entries can be forged by the caller.
+        # Cloudflare sits in front of Render and sets the first of these itself, so a caller cannot forge it.
+        # Without it, only the last forwarded entry was added by a proxy. Earlier ones can be forged.
+        if real := request.headers.get("cf-connecting-ip", "").strip():
+            return real
         forwarded = request.headers.get("x-forwarded-for", "")
         return forwarded.split(",")[-1].strip() or (request.client.host if request.client else "unknown")
 
@@ -88,14 +122,14 @@ def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE)
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         if request.url.path.startswith("/api/") and not requests.allow(visitor(request)):
             return problem(429, "slow_down", "Too many requests. Please wait a moment.")
-        if int(request.headers.get("content-length") or 0) > 20_000:
-            return problem(413, "too_large", "That message is too long.")
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers.setdefault("Cache-Control", "no-cache")
         return response
+
+    app.add_middleware(BodyLimit)  # added last, so it runs first
 
     @app.exception_handler(Expired)
     async def expired(_: Request, __: Expired) -> JSONResponse:
@@ -125,7 +159,7 @@ def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE)
     def create(request: Request) -> Any:
         if not creations.allow(visitor(request)):
             return problem(429, "slow_down", "Too many new workspaces from this address. Please wait a minute.")
-        return {"id": spaces.create().id, "mode": setup.mode()}
+        return {"id": spaces.create(visitor(request)).id, "mode": setup.mode()}
 
     @app.get("/api/workspaces/{wid}")
     def reopen(wid: str) -> dict[str, Any]:
@@ -236,7 +270,7 @@ def create_app(root: Path, template: Path | None = None, pace: Pace = DEMO_PACE)
         if not BENCHMARK.exists():
             return problem(404, "not_found", "No benchmark has been saved.")
         saved = json.loads(BENCHMARK.read_text())
-        return {key: saved[key] for key in ("mode", "passed", "ran_at", "seeds", "total", "final_state", "note")}
+        return {key: saved[key] for key in ("mode", "passed", "ran_at", "seeds", "passengers", "cases", "final_state", "note")}
 
     @app.get("/")
     def index() -> FileResponse:

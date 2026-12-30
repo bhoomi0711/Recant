@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -66,7 +67,9 @@ def test_a_visitor_can_investigate_repair_kill_resume_and_approve(client: TestCl
     after = finish(client, base)
     assert after["counts"]["held"] == len(held) - 1 and after["tally"]["payments"] == view["tally"]["payments"] + 1
     paid = client.get(f"{base}/cases/{ref}").json()
-    assert [p["amount"] for p in paid["payments"] if p["ours"]] == [offers[ref]["amount"]]
+    assert sum(p["ours"] for p in paid["payments"]) == 1
+    # Staff may have paid €50 in between, so it is the total that has to match, not our own payment.
+    assert sum(float(p["amount"].strip("€").replace(",", "")) for p in paid["payments"]) == float(offers[ref]["due"].strip("€").replace(",", ""))
     assert client.post(f"{base}/cases/{ref}/approve").status_code == 409  # already decided
 
 
@@ -143,6 +146,56 @@ def test_pages_are_locked_down_and_the_answer_key_is_not_served(client: TestClie
     assert client.get("/healthz").json() == {"status": "ok"}
     for path in ("/static/answer_key.json", "/static/../server.py", "/answer_key.json"):
         assert client.get(path).status_code == 404
+
+
+def test_a_body_is_measured_as_it_arrives_not_as_it_is_declared(client: TestClient) -> None:
+    sent = 0
+
+    def endless() -> Iterator[bytes]:
+        nonlocal sent
+        for _ in range(3000):
+            sent += 100_000
+            yield b"x" * 100_000
+
+    space = f"/api/workspaces/{open_space(client)}"
+    assert client.post(f"{space}/investigations", content=endless()).status_code == 413
+    assert client.post(f"{space}/investigations", json={"text": LATE}).status_code == 200
+
+
+def test_one_visitor_cannot_crowd_out_the_others(tmp_path: Path, template: Path) -> None:
+    spaces = Workspaces(tmp_path, template, limit=8, per_visitor=3)
+    reader = spaces.create("reader")
+    greedy = [spaces.create("greedy") for _ in range(20)]
+    assert spaces.get(reader.id) is reader
+    assert sum(w.id in spaces._open for w in greedy) == 3
+    spaces.create("newcomer")
+
+
+def test_the_worker_limit_holds_when_everyone_starts_at_once(tmp_path: Path, template: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    spaces = Workspaces(tmp_path, template, worker_limit=2)
+    real = subprocess.Popen
+
+    def slow_start(*_: object, **__: object) -> subprocess.Popen[bytes]:
+        time.sleep(0.02)
+        return real(["sleep", "20"])
+
+    monkeypatch.setattr(subprocess, "Popen", slow_start)
+    crowd, busy = [spaces.create(str(n)) for n in range(8)], []
+
+    def start(workspace: Workspace) -> None:
+        try:
+            spaces.start_worker(workspace, 1)
+        except Busy:
+            busy.append(workspace)
+
+    threads = [threading.Thread(target=start, args=(w,)) for w in crowd]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    running = [w for w in crowd if w.worker and w.worker.alive]
+    spaces.stop()
+    assert (len(running), len(busy)) == (2, 6)
 
 
 def test_too_many_requests_are_slowed_down(client: TestClient) -> None:

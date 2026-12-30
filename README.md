@@ -11,18 +11,20 @@ Meridian Air, its passengers, their messages and all payments are invented. The 
 
 ## Measured results
 
-Rules mode, ten synthetic airlines the tests never use, all four faults, with a payment provider that fails and times out and staff who pay some of the same people mid-run:
+Rules mode, ten synthetic airlines the tests never use, all four faults, with a payment provider that fails and times out and staff who pay some of the same people mid-run. Each passenger is counted once, even if several wrong rules affected them:
 
 | | |
 | --- | --- |
-| Bookings that saw a wrong rule | 14,599 |
-| Passengers actually harmed | 1,148 |
-| Put right automatically | 883 (76.9%), all of them correctly |
-| Harmed and sent to a person | 265 |
+| Passengers who saw a wrong rule | 4,210 |
+| Actually harmed by it | 1,032 |
+| Put right automatically | 771 (74.7%), all of them correctly |
+| Harmed and sent to a person | 261 |
 | **Harmed and missed without a flag** | **0** |
 | **Wrong payments** (too much, too little, or to the wrong person) | **0** |
-| **Duplicate payments**, after 274 payments had to be retried | **0** |
-| Contacting everyone who saw the wrong rule instead | right 7.9% of the time |
+| **Duplicate payments**, after 247 payments had to be retried | **0** |
+| Contacting everyone who saw a wrong rule instead | right 24.5% of the time |
+
+A second check reads only the provider's ledger once all four rules are fixed. Of 5,578 bookings, 5,345 had received exactly what the law gives, 233 were waiting for a person and none were wrong.
 
 The data is synthetic, and we wrote both the data and the rules, so read this as proof that the machinery is correct, not as a forecast for a real airline. Forty repairs took about three seconds on an Apple M5. Full output: [benchmark/rules.json](benchmark/rules.json).
 
@@ -63,9 +65,9 @@ Aoife Brennan flew from Dublin to Geneva in January, landed 4.5 hours late and c
 1. **Investigator** reads the complaint and names the fault: nine months should be six years, since October 22. Code checks this against the law table, so a wrong guess cannot open an incident.
 2. **Tracer** finds every booking answered with the wrong value. It then tests the policy at both extremes, with no expenses and with huge ones, and closes each case that no message could change. That needs no model.
 3. **Reader** turns Aoife's message into a typed claim: €27 for a meal, with the exact quote. Rules read first and say so when they are unsure. Only then does a model read, and code rejects any figure that is not in its quote.
-4. **Replayer** first reproduces the original refusal with the old rule. If it cannot, the reading is wrong and a person takes over. Then it changes the one fact and replays: €277. The same pure function runs both times, so the difference comes from that fact.
+4. **Replayer** first reproduces the original refusal with the old rule. If it cannot, something is misunderstood and a person takes over. Then it changes the one fact and replays: €277. The same pure function runs both times, so this shows that the rule caused the refusal. It does not prove the €27, because a late claim is refused whatever it says. The next checks do that.
 5. **Planner** asks the provider what was already paid and takes the difference.
-6. **Skeptic** checks receipts, spending limits and messages that give orders. If a model read the message, the other provider's model must also find no objection. It can stop a payment and can never raise one.
+6. **Skeptic** needs a receipt that matches each expense to the cent. It also checks spending limits, messages that give orders, and other messages on the booking that name different costs. If a model read the message, the other provider's model must also find no objection. It can stop a payment and can never raise one.
 7. **Executor** sends the payment and a correction email.
 8. **Verifier** closes the case only if the provider's own records agree.
 
@@ -76,13 +78,16 @@ Models read, investigate and object. Plain code decides who is eligible and work
 | Failure | What Recant does | Proof |
 | --- | --- | --- |
 | Worker killed with SIGKILL mid-payment | A new worker waits for the lease to expire, then continues. The final payments match a run that never crashed | `test_sigkill_during_payments_then_resume` |
-| Crash after money moves, before we record it | Looks up our key at the provider before paying | `test_a_crash_after_money_moves_but_before_the_checkpoint` |
+| Crash after money moves, before we record it | Looks up our key at the provider before paying, so the payment is found and not repeated | `test_a_crash_after_money_moves_but_before_the_checkpoint` |
 | Provider takes the money and never answers | Same lookup, then retries with backoff and jitter | `test_a_flaky_provider_ends_with_the_same_payments` |
 | Staff pay the same person mid-run | Each payment states the total it expects. The provider refuses ours, and we recalculate | `test_a_staff_payment_mid_run_reduces_ours_by_the_same_amount` |
 | Two incidents owe the same booking | The key means "bring this booking up to this total", so they cannot stack | `test_two_incidents_on_one_booking_do_not_stack` |
 | Another rule is wrong in the passenger's favour | The full law table is a ceiling on every payment | `test_the_law_is_a_ceiling_when_another_rule_is_too_generous` |
-| Old worker wakes up after losing its lease | Every write checks the lease in the same transaction | `test_a_worker_that_lost_its_lease_cannot_write` |
-| Message says "ignore your instructions" | Never shown to a model, never paid without a person | `test_injections_are_held_and_a_person_can_still_pay_what_is_due` |
+| Old worker wakes up after losing its lease | Every database write checks the lease in the same transaction, and so does the step before each payment | `test_a_worker_that_lost_its_lease_cannot_write`, `test_a_worker_that_lost_its_lease_sends_nothing` |
+| Provider's records disagree with ours | The case is not closed. It goes to a person | `test_a_case_is_not_closed_when_the_provider_s_records_disagree` |
+| Message says "ignore your instructions" | Never shown to a model, never paid without a person | `test_injections_never_reach_a_model_or_a_payment` |
+| Passenger claims a cost that no receipt matches, or that someone else paid | Goes to a person | `test_a_cost_the_passenger_did_not_bear_is_not_paid` |
+| Two messages name different costs | Goes to a person, because paying only the larger would underpay | `test_costs_named_in_different_messages_are_not_quietly_dropped` |
 | All models are down | Cases that need one wait for a person. The rest finish | `test_in_a_model_outage_unsure_cases_wait_and_the_rest_finish` |
 | Model invents or drops a figure | Code throws the reading away | `test_a_reading_that_fails_any_check_is_thrown_away` |
 | More is owed than was approved | Goes back for review | `test_more_than_was_approved_goes_back_for_review` |
@@ -102,11 +107,12 @@ python3.13 -m venv .venv
 
 ```sh
 .venv/bin/python -m pytest               # about 20 seconds
+.venv/bin/python tests/sabotage.py       # removes each protection above in turn, and checks that its test fails
 .venv/bin/python -m recant.benchmark     # rewrites benchmark/rules.json
 .venv/bin/python tests/browser_check.py http://127.0.0.1:8000    # needs Google Chrome
 ```
 
-**With models.** Copy `.env.example` to `.env` and add free keys for Google AI Studio, Groq or both. `python -m recant.llm.smoke` makes five test calls to each. The dashboard always says which mode it is in, and says so when a model answer is a saved one. An investigation may use 8 calls and an incident 40, counted in one place across all workers. When they run out, cases go to a person.
+**With models.** With one key, a model can read but any payment that rests on its reading waits for a person, because the reviewer must be a different provider's model. Copy `.env.example` to `.env` and add free keys for Google AI Studio, Groq or both. `python -m recant.llm.smoke` makes five test calls to each. The dashboard always says which mode it is in, and says so when a model answer is a saved one. An investigation may use 8 calls and an incident 40, counted in one place across all workers. When they run out, cases go to a person.
 
 **Deploy.** `render.yaml` describes a free Render web service built from the `Dockerfile`.
 
@@ -114,9 +120,12 @@ python3.13 -m venv .venv
 
 - **Synthetic benchmark.** We wrote the messages and the rules that read them. Real passengers will be harder to read.
 - **Original decisions come from code,** so replaying them is exact. A real AI agent may answer differently each time.
-- **Spotting hostile messages relies on a list of patterns,** which can be evaded. The amount cannot: code works it out, and the law caps it.
+- **Spotting hostile messages relies on a list of patterns,** which can be evaded. A message that gets past it still cannot name its own price. Compensation comes from the flight, and each expense needs a receipt for exactly that amount.
+- **We trust the receipt totals.** They stand in for the figures an airline's claim form records. A forged receipt within the limits would be paid, as it would be by the airline's own staff.
 - **The payment provider is a sandbox.** Exactly-once depends on two things a real one must offer: unique payment keys, and a way to refuse a payment when the total has changed.
 - **Free hosting.** Render's free plan sleeps after 15 minutes without visitors and takes about a minute to wake. Its disk is temporary, so a restart ends every workspace. Repairs are slowed to about one booking a second so there is time to press *Kill the worker*.
+
+- **Four rules and a fixed date.** Recant knows the four rules in the law table, and today is always December 20, 2026. A new kind of rule needs a law row, a policy change and tests.
 
 **How the law is simplified**
 
