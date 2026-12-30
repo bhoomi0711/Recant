@@ -18,6 +18,7 @@ from recant.settings import Limits, Pace
 from recant.store import Case, Step, Store
 
 SCREEN_BATCH = 20
+CATCH_UP_SECONDS = 5.0
 
 
 class Pipeline:
@@ -26,6 +27,7 @@ class Pipeline:
                  sleep: Callable[[float], None] = time.sleep) -> None:
         self.store, self.provider, self.incident_id, self.owner = store, provider, incident_id, owner
         self.brain, self.limits, self.pace, self.sleep = brain, limits, pace, sleep
+        self._due = time.monotonic()
 
     def run(self) -> None:
         ctx = self._load()
@@ -61,7 +63,7 @@ class Pipeline:
         self._plan(ctx, self._at("replayed"))
         self._review(ctx, self._at("planned"))
         for case in self._at("approved"):
-            self.sleep(self.pace.payment_seconds)
+            self._beat(self.pace.payment_seconds)
             self._commit(case, self._safely(executor.NAME, lambda: executor.execute(ctx, case)))
             if case.stage == "executed":
                 self._commit(case, self._safely(verifier.NAME, lambda: verifier.verify(ctx, case)))
@@ -77,6 +79,14 @@ class Pipeline:
             return work()
         except Exception as error:
             return hold(agent, f"something unexpected went wrong ({type(error).__name__}), so nothing more was done")
+
+    def _beat(self, seconds: float) -> None:
+        """Keeps the live demo to a schedule. Time lost to a slow server or a silent provider is caught up,
+        so a repair takes about as long on a small server as on a fast one."""
+        if seconds:
+            now = time.monotonic()
+            self._due = max(self._due + seconds, now - CATCH_UP_SECONDS)
+            self.sleep(max(0.0, self._due - now))
 
     def _at(self, stage: str) -> list[Case]:
         return self.store.cases(self.incident_id, stage)
@@ -95,7 +105,7 @@ class Pipeline:
                 else:
                     doubtful.append(case)
             self.store.advance(moves, self.owner)
-            self.sleep(self.pace.screening_seconds)
+            self._beat(self.pace.screening_seconds)
         return doubtful
 
     def _plan(self, ctx: Context, cases: list[Case]) -> None:

@@ -8,7 +8,7 @@ Europe's new flight compensation law entered into force on October 22, 2026, but
 
 An airline that updates its AI agent on the day the law "enters into force" starts refusing valid claims a year too early, at €250 to €600 each. When someone notices, they correct the rule. Nobody goes back for the passengers.
 
-Companies answer for what their chatbots say. In 2024 a Canadian tribunal held Air Canada responsible for a wrong answer about bereavement fares ([Moffatt v. Air Canada](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do)).
+Companies answer for what their chatbots say. In 2024 a Canadian tribunal ordered Air Canada to pay a passenger whom its chatbot had told, wrongly, that a bereavement discount could be claimed after booking ([BBC report](https://www.bbc.com/travel/article/20240222-air-canada-chatbot-misinformation-what-travellers-should-know)).
 
 ## What it does
 

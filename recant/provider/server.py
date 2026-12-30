@@ -17,7 +17,7 @@ from pathlib import Path
 
 from recant.provider.sandbox import Reply, Sandbox
 
-HANG_SECONDS = 2.0  # longer than the client's timeout, so the client really does give up
+HANG_SECONDS = 1.5  # longer than the client's timeout, so the client really does give up
 MAX_BODY = 200_000
 ROUTE = re.compile(r"^/([a-z0-9]{8,40})/([a-z/]+)$")
 

@@ -1,0 +1,31 @@
+name: checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+      - run: python -m recant.benchmark
+
+  # The free host gives a tenth of a CPU and 512 MB, so the whole demo has to work inside that.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements-dev.txt
+      - run: docker build -t recant .
+      - run: docker run -d --name recant --cpus 0.1 --memory 512m -e PORT=10000 -p 10000:10000 recant
+      - run: timeout 120 sh -c 'until curl -sf http://127.0.0.1:10000/healthz; do sleep 1; done'
+      - run: python tests/browser_check.py http://127.0.0.1:10000
+      - run: python tests/browser_check.py http://127.0.0.1:10000 --width 390 --dark
+      - if: always()
+        run: docker stats --no-stream recant; docker logs recant | tail -50

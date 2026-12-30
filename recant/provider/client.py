@@ -13,7 +13,7 @@ import httpx
 
 from recant.provider.sandbox import Sandbox
 
-TIMEOUT = httpx.Timeout(1.5, connect=1.0)
+TIMEOUT = httpx.Timeout(1.0)
 READ_ATTEMPTS = 6
 
 

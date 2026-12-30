@@ -9,6 +9,8 @@ About three minutes. Speak slowly. Record at 1080p, in light mode, with the brow
 3. Open the README on GitHub in a second tab, scrolled to the diagram.
 4. Keep the mouse still while you talk. Move it only to point or click.
 
+The repair runs for about a minute by itself. If you kill the worker at 1:35, about 35 seconds after starting the repair, it finishes 20 to 35 seconds after the restart.
+
 | Time | On screen | Say |
 | --- | --- | --- |
 | **0:00** | The first screen. Point at the complaint. | On October 22, Europe's new flight compensation law entered into force. It doesn't apply until next October. This airline's AI missed the difference, and this passenger, Aoife, lost 277 euros. Correcting the rule doesn't help Aoife. Recant does. The airline is fictional. The law is real. |

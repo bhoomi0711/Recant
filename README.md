@@ -116,7 +116,7 @@ python3.13 -m venv .venv
 - **Original decisions come from code,** so replaying them is exact. A real AI agent may answer differently each time.
 - **Spotting hostile messages relies on a list of patterns,** which can be evaded. The amount cannot: code works it out, and the law caps it.
 - **The payment provider is a sandbox.** Exactly-once depends on two things a real one must offer: unique payment keys, and a way to refuse a payment when the total has changed.
-- **Free hosting.** Render's free plan sleeps after 15 minutes without visitors and takes about a minute to wake. Its disk is temporary, so a restart ends every workspace. Payments are slowed to about three a second so there is time to press *Kill the worker*.
+- **Free hosting.** Render's free plan sleeps after 15 minutes without visitors and takes about a minute to wake. Its disk is temporary, so a restart ends every workspace. Repairs are slowed to about one booking a second so there is time to press *Kill the worker*.
 
 **How the law is simplified**
 
@@ -134,6 +134,6 @@ python3.13 -m venv .venv
 
 **Related work:** [ReplayRCA](https://arxiv.org/abs/2610.41025) (Canale and Soulis, 2026) replays agent failures against a paired placebo to measure how well they are diagnosed. Recant applies counterfactual replay to repairing real consequences.
 
-**Libraries:** [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://www.uvicorn.org), [HTTPX](https://www.python-httpx.org), [Pydantic](https://docs.pydantic.dev), [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/). **Typeface:** [B612](https://github.com/polarsys/b612), made for Airbus cockpits, under the SIL Open Font License. **Models:** Gemini through Google AI Studio, and gpt-oss-120b through Groq. **Hosting:** Render. Built with help from Claude Code.
+**Libraries:** [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://uvicorn.dev), [HTTPX](https://www.python-httpx.org), [Pydantic](https://docs.pydantic.dev), [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/). **Typeface:** [B612](https://github.com/polarsys/b612), made for Airbus cockpits, under the SIL Open Font License. **Models:** Gemini through Google AI Studio, and gpt-oss-120b through Groq. **Hosting:** Render. Built with help from Claude Code.
 
 [MIT licence](LICENSE)
