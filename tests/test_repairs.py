@@ -235,7 +235,7 @@ def test_a_person_is_warned_above_the_limits(tmp_path: Path) -> None:
     ("Dinner was €35. My sister bought it.", (3500,)), ("The hotel was €220 for two nights. I only stayed for my holiday, not the delay.", (22000,)),
     ("The hotel was €150 for one night. Another airline put us there and dealt with the bill.", (15000,)),
     ("The hotel was €200 for one night. My booking there was cancelled.", (20000,)), ("Dinner was €30. The cost is on them.", (3000,)),
-    ("I got €50 from the hotel.", (5000,)), ("Dinner was €30. You bought it.", (3000,)), ("Dinner was €30. The crew bought it.", (3000,)), ("Dinner was €550.", (2700,)), ("Dinner was €550.", ())])
+    ("I got €50 from the hotel.", (5000,)), ("Dinner was €30. You bought it.", (3000,)), ("Dinner was €30. The crew bought it.", (3000,)), ("Dinner was €550.", (2700,)), ("Dinner was €550.", ()), ("Dinner was €55.", (2700,)), ("Dinner was €55.", ())])
 def test_a_cost_the_passenger_did_not_bear_is_not_paid(tmp_path: Path, message: str, receipts: tuple[int, ...]) -> None:
     """Nearly all of these were once paid automatically. The phrases differ, so only knowing every word stops them."""
     airline = small_airline(tmp_path / "small00001", one(message=f"{message} {LATE}", receipts=receipts))
