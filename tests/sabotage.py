@@ -41,7 +41,7 @@ SABOTAGE = [
      "test_injections_never_reach_a_model_or_a_payment"),
     ("Receipts are not matched", "agents/skeptic.py", "unbacked = reading.without_receipt(decision.receipts)", "unbacked = ()",
      "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
-    ("“My insurer paid” is ignored", "reader_rules.py", "(paid_back := _PAID_BACK.search(message))", "(paid_back := None)",
+    ("“My insurer paid” is ignored", "reader_rules.py", "paid_back := _PAID_BACK.search(message)", "paid_back := None",
      "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
     ("Words the rules do not know are ignored", "reader_rules.py", "    return None\n\n\n@lru_cache", "    return None\n\n\n_unknown_word = lambda *_: None\n\n\n@lru_cache",
      "test_a_cost_the_passenger_did_not_bear_is_not_paid"),
