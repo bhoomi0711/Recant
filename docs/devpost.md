@@ -42,6 +42,8 @@ The payment key means "bring this booking up to this total", and each payment st
 
 On ten synthetic airlines our tests never use, with a payment provider that kept failing, 4,210 passengers saw a wrong rule and 1,032 were harmed. Recant put 754 right without a person and sent 278 to one. It made 0 wrong payments and 0 duplicate payments, and missed 0 harmed passengers without a flag. Contacting everyone would have been right 24.5% of the time.
 
+On one more unseen airline with live models, 72 cases were put right against 70 with rules alone, and 30 waited for a person instead of 35, still with nothing wrong, duplicated or missed. The gain is small, and we would rather say so.
+
 The data is synthetic, and we wrote both the data and the rules. Payments and email go to a sandbox. The airline is fictional.
 
 ## What we learned

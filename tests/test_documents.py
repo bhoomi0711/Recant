@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from recant.demo.generate import build
+from recant.llm import setup
 from recant.settings import Limits
 from tests.helpers import Airline
 
@@ -43,6 +44,21 @@ def test_benchmark_numbers_in_the_text(name: str) -> None:
         assert number in text, number
 
 
+def test_the_live_model_results_in_the_text() -> None:
+    saved = json.loads((ROOT / "benchmark" / "models.json").read_text())
+    models, rules = saved["total"], saved["rules_alone"]
+    assert saved["passed"] and models["held_for_lack_of_a_model"] == 0 and models["harmed"] == rules["harmed"]
+    for result in (models, rules):
+        assert result["wrong_payments"] == result["duplicate_payments"] == result["missed"] == 0
+    text = read("README.md")
+    assert f"| {models['harmed']} harmed | Rules alone | With models |" in text
+    assert f"| Put right automatically | {rules['repaired_right']} | {models['repaired_right']} |" in text
+    assert f"| Waiting for a person | {rules['held']} | {models['held']} |" in text
+    assert f"Models read {models['read_by_model']} messages the rules were unsure about, in {models['model_calls_ever']} calls" in text
+    assert (f"{models['repaired_right']} cases were put right against {rules['repaired_right']} with rules alone, and {models['held']} waited "
+            f"for a person instead of {rules['held']}") in read("docs/devpost.md")
+
+
 def test_readme_details() -> None:
     text, limits = read("README.md"), Limits()
     assert f"{PEOPLE['put_right_share']:.1%}" in text
@@ -63,8 +79,12 @@ def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> 
     demo = Airline(tmp_path / "airline0001")
     demo.sandbox.configure(flaky=True, staff=True, seed=7)
     incident = demo.open("claim_deadline_months")
-    demo.run(incident)
-    result = demo.score(incident)
+    # Exactly what a visitor gets: the shipped model answers and no key, so a changed prompt or model shows up here.
+    brain = setup.brain(demo.store, tmp_path / "memory.db", "visitor", incident, env={})
+    demo.run(incident, brain=brain)
+    result, used = demo.score(incident), demo.store.usage(incident)
+    assert used["calls"] == 0 and used["saved"] > 0, used
+    assert result.wrong_payments == result.duplicate_payments == result.missed == 0
     assert f"{result.saw_wrong_rule} bookings saw the wrong rule" in text
     assert f"{result.in_doubt} are in doubt" in text
     assert f"{result.repaired} bookings put right, {len(demo.ours())} of them with money" in text
@@ -75,7 +95,7 @@ def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> 
 
 
 def test_no_key_is_in_the_repository() -> None:
-    looks_like_a_key = re.compile(r"AIza[\w-]{30,}|gsk_\w{20,}")
+    looks_like_a_key = re.compile(r"AIza[\w-]{30,}|AQ\.[\w-]{30,}|gsk_\w{20,}")
     for path in ROOT.rglob("*"):
         if path.is_file() and not {".git", ".venv", "var", "node_modules"} & set(path.parts) and path.name != ".env" and path.suffix != ".woff2":
             assert not looks_like_a_key.search(path.read_text(errors="ignore")), path

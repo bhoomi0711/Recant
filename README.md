@@ -28,7 +28,15 @@ A second check reads only the provider's ledger once all four rules are fixed. O
 
 The data is synthetic, and we wrote both the data and the rules, so read this as proof that the machinery is correct, not as a forecast for a real airline. Forty repairs took about three seconds on an Apple M5. Full output: [benchmark/rules.json](benchmark/rules.json).
 
-Model mode is measured separately. _Not measured yet._
+**With live models.** One more unseen airline, two of the four faults, Gemini 3.5 Flash-Lite reading and gpt-oss-120b on Groq reviewing. Here a passenger counts once for each fault.
+
+| 98 harmed | Rules alone | With models |
+| --- | --- | --- |
+| Put right automatically | 70 | 72 |
+| Waiting for a person | 35 | 30 |
+| Wrong, duplicate or missed | 0 | 0 |
+
+The gain is small, because the rules already read most of our own messages. Models read 21 messages the rules were unsure about, in 23 calls. Full output: [benchmark/models.json](benchmark/models.json).
 
 ## How it fits together
 
@@ -113,7 +121,7 @@ python3.13 -m venv .venv
 .venv/bin/python tests/browser_check.py http://127.0.0.1:8000    # needs Google Chrome
 ```
 
-**With models.** With one key, a model can read but any payment that rests on its reading waits for a person, because the reviewer must be a different provider's model. Copy `.env.example` to `.env` and add free keys for Google AI Studio, Groq or both. `python -m recant.llm.smoke` makes five test calls to each. The dashboard always says which mode it is in, and says so when a model answer is a saved one. An investigation may use 8 calls and an incident 40, counted in one place across all workers. When they run out, cases go to a person.
+**With models.** With one key, a model can read but any payment that rests on its reading waits for a person, because the reviewer must be a different provider's model. Copy `.env.example` to `.env` and add free keys for Google AI Studio, Groq or both. `python -m recant.llm.smoke` makes five test calls to each. The dashboard always says which mode it is in, and says so when a model answer is a saved one. The answers that ship with the demo in [saved_answers.json](recant/demo/saved_answers.json) were recorded from live calls on December 31, 2026, so the public site shows real model work without a key. An investigation may use 8 calls and an incident 40, counted in one place across all workers. When they run out, cases go to a person.
 
 **Deploy.** `render.yaml` describes a free Render web service built from the `Dockerfile`.
 

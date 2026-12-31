@@ -34,6 +34,28 @@ SEED = 111
 FAULTS = ("claim_deadline_months", "storm_hotel_nights")
 
 
+def rules_alone() -> dict[str, int]:
+    """The same airline and the same two faults with no model, so the difference is what the models add."""
+    total = dict.fromkeys(("harmed", "repaired_right", "held", "wrong_payments", "duplicate_payments", "missed"), 0)
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch) / "rules"
+        build(root, seed=SEED)
+        store, sandbox = Store(root / "recant.db"), Sandbox(root / "provider.db")
+        sandbox.configure(flaky=True, staff=True, seed=SEED)
+        provider = in_process(sandbox)
+        for fact in FAULTS:
+            fault = find_fault(fact, store.history(), store.law())
+            assert fault is not None
+            incident = store.open_incident(fact, fault.wrong, fault.right, fault.since, DEMO_NOW, "benchmark")
+            store.acquire(incident, "benchmark", 6000)
+            Pipeline(store, provider, incident, "benchmark").run()
+            store.release(incident, "benchmark")
+            result = score(store, provider.summary(), incident, root / "answer_key.json").as_dict()
+            for name in total:
+                total[name] += result[name]
+    return total
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--memory", type=Path, default=Path("var/benchmark-models.db"))
@@ -85,7 +107,7 @@ def main() -> int:
     (OUTPUT / "models.json").write_text(json.dumps({
         "mode": "models", "passed": passed, "ran_at": datetime.now(UTC).isoformat(timespec="seconds"), "seed": SEED,
         "models": {p.name: p.model for p in providers()}, "note": "Synthetic data. We wrote both the data and the rules.",
-        "total": total, "by_fault": faults}, indent=1) + "\n")
+        "total": total, "rules_alone": rules_alone(), "by_fault": faults}, indent=1) + "\n")
     print("PASSED" if passed else "FAILED", json.dumps(total))
     return 0 if passed else 1
 
