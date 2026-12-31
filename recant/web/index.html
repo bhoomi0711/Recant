@@ -6,14 +6,15 @@
 <title>Recant: repair what the AI got wrong</title>
 <meta name="description" content="Recant finds airline passengers who were wrongly refused compensation by an AI agent, and pays each of them exactly once.">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#15181b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23181c20'/%3E%3Cpath d='M7 12h18M7 20h11' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M4 12h24' stroke='%23e5574a' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preload" href="/static/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/hanken-grotesk-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 <script type="module" src="/static/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar">
+<header class="bar night">
   <strong>Recant</strong>
   <span>Demo for Meridian Air, a fictional airline</span>
   <span id="mode"></span>
@@ -21,13 +22,15 @@
 
 <main id="main">
   <section id="ask" aria-labelledby="ask-title">
-    <h1 id="ask-title">An airline’s AI is refusing valid claims. Find the wrong rule, then repair the damage.</h1>
-    <div class="ask">
-      <form id="form">
+    <div class="hero night">
+      <h1 id="ask-title">An airline’s AI is refusing valid claims. Find the wrong rule, then repair the damage.</h1>
+      <form id="form" class="sheet">
         <label for="complaint">A passenger’s complaint</label>
         <textarea id="complaint" rows="5" maxlength="2000" required></textarea>
-        <button id="investigate" class="primary" type="submit">Investigate</button>
-        <span id="ask-status" class="quiet" role="status"></span>
+        <div class="send">
+          <button id="investigate" class="primary" type="submit">Investigate</button>
+          <span id="ask-status" class="quiet" role="status"></span>
+        </div>
       </form>
       <div class="others">
         <h2>Other complaints</h2>
@@ -38,25 +41,27 @@
   </section>
 
   <section id="repair" aria-labelledby="rule-label" hidden>
-    <div class="top">
-      <div>
-        <h1 id="rule-label" class="label"></h1>
-        <p class="rule"><s id="rule-wrong"></s> <b id="rule-right"></b></p>
+    <div class="board night">
+      <div class="top">
+        <div>
+          <h1 id="rule-label" class="label"></h1>
+          <p class="rule"><s id="rule-wrong"></s> <b id="rule-right"></b></p>
+        </div>
+        <div class="worker">
+          <p id="worker-state"></p>
+          <button id="worker-button" type="button"></button>
+        </div>
       </div>
-      <div class="worker">
-        <p id="worker-state"></p>
-        <button id="worker-button" type="button"></button>
-      </div>
-    </div>
-    <p id="status" class="status" role="status"></p>
+      <p id="status" class="status" role="status"></p>
 
-    <dl class="numbers">
-      <div><dt>saw the wrong rule</dt><dd id="n-saw">0</dd></div>
-      <div><dt>outcome in doubt</dt><dd id="n-doubt">0</dd></div>
-      <div><dt>put right</dt><dd id="n-repaired">0</dd></div>
-      <div class="wide"><dt id="n-payments">in 0 payments, 0 repeated</dt><dd id="n-money">€0</dd></div>
-      <div><dt><button id="next-held" class="link" type="button" disabled>need a person</button></dt><dd id="n-held">0</dd></div>
-    </dl>
+      <dl class="numbers">
+        <div><dt>saw the wrong rule</dt><dd id="n-saw">0</dd></div>
+        <div><dt>outcome in doubt</dt><dd id="n-doubt">0</dd></div>
+        <div><dt>put right</dt><dd id="n-repaired">0</dd></div>
+        <div class="wide"><dt id="n-payments">in 0 payments, 0 repeated</dt><dd id="n-money">€0</dd></div>
+        <div><dt><button id="next-held" class="link" type="button" disabled>need a person</button></dt><dd id="n-held">0</dd></div>
+      </dl>
+    </div>
 
     <div class="live">
       <div>

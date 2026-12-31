@@ -144,6 +144,6 @@ python3.13 -m venv .venv
 
 **Related work:** [ReplayRCA](https://arxiv.org/abs/2610.41025) (Canale and Soulis, 2026) replays agent failures against a paired placebo to measure how well they are diagnosed. Recant applies counterfactual replay to repairing real consequences.
 
-**Libraries:** [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://uvicorn.dev), [HTTPX](https://www.python-httpx.org), [Pydantic](https://docs.pydantic.dev), [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/). **Typeface:** [B612](https://github.com/polarsys/b612), made for Airbus cockpits, under the SIL Open Font License. **Models:** Gemini through Google AI Studio, and gpt-oss-120b through Groq. **Hosting:** Render. Built with help from Claude Code.
+**Libraries:** [FastAPI](https://fastapi.tiangolo.com), [Uvicorn](https://uvicorn.dev), [HTTPX](https://www.python-httpx.org), [Pydantic](https://docs.pydantic.dev), [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/). **Typeface:** [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License. **Models:** Gemini through Google AI Studio, and gpt-oss-120b through Groq. **Hosting:** Render. Built with help from Claude Code.
 
 [MIT licence](LICENSE)

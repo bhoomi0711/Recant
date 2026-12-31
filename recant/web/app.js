@@ -145,7 +145,7 @@ function timeline(f) {
 function already(f) {
   const button = el("button", { className: "primary", type: "button" }, "Open the repair");
   button.onclick = () => follow(f.incident_id);
-  return el("div", {}, el("p", { className: "why" }, "This rule has already been corrected."), el("br"), button);
+  return el("div", { className: "go" }, el("p", { className: "why" }, "This rule has already been corrected."), button);
 }
 
 function repairForm(f) {
@@ -158,7 +158,7 @@ function repairForm(f) {
       follow(incident);
     } catch (error) { button.disabled = false; explain(error); }
   };
-  return el("div", {},
+  return el("div", { className: "go" },
     el("fieldset", {}, el("legend", {}, "Make it harder"),
       option("flaky", "The payment provider fails and times out"), option("staff", "Staff pay some of the same people during the repair")),
     button);
@@ -265,7 +265,7 @@ function drawFeed(events) {
   if (!events.length) return;
   const feed = $("feed");
   feed.replaceChildren(...state.feed.map((e) => el("li", {},
-    el("span", { className: "who" }, `${e.agent}${e.count > 1 ? `, ${e.count} bookings` : e.booking ? `, ${e.booking}` : ""}: `), e.say)));
+    el("span", { className: "who" }, `${e.agent}${e.count > 1 ? `, ${e.count} bookings` : e.booking ? `, ${e.booking}` : ""}`), e.say)));
   // Show whole entries only, never half a line.
   while (feed.scrollHeight > feed.clientHeight && feed.childElementCount > 1) feed.lastElementChild.remove();
 }
@@ -373,14 +373,15 @@ function drawCase(view) {
   view.decisions.forEach((d, i) => {
     const many = view.decisions.length > 1;
     const reader = d.read_by ? (d.read_by === "rules" ? "Read by the rules" : `Read by ${d.read_by}${d.saved ? ", saved answer" : ""}`) : "";
-    left.append(
-      el("h3", {}, `What the passenger wrote on ${day(d.at)}`), el("p", { className: "words" }, ...highlight(d.message, d.quotes)),
-      el("p", { className: "quiet" }, [reader, d.receipts.length ? `${d.receipts.length > 1 ? "receipts" : "receipt"} for ${d.receipts.join(" and ")}` : "no receipts"].filter(Boolean).join(", ")),
-      el("h3", {}, "What the airline’s AI answered"), el("p", { className: "words" }, d.reply));
-    side.append(el("h3", {}, many ? `Outcome of request ${i + 1}` : "Outcome under each rule"),
+    left.append(el("div", { className: "request" },
+      el("h3", {}, `What the passenger wrote on ${day(d.at)}`),
+      el("div", { className: "letter" }, el("p", { className: "words" }, ...highlight(d.message, d.quotes)),
+        el("p", { className: "quiet" }, [reader, d.receipts.length ? `${d.receipts.length > 1 ? "receipts" : "receipt"} for ${d.receipts.join(" and ")}` : "no receipts"].filter(Boolean).join(", "))),
+      el("h3", {}, "What the airline’s AI answered"), el("p", { className: "words" }, d.reply),
+      el("h3", {}, many ? `Outcome of request ${i + 1}` : "Outcome under each rule"),
       el("div", { className: "versus" },
         el("div", {}, el("span", {}, wrong), el("b", {}, d.then)),
-        el("div", {}, el("span", {}, right), el("b", {}, d.now ?? "Not worked out yet"))));
+        el("div", {}, el("span", {}, right), el("b", {}, d.now ?? "Not worked out yet")))));
   });
   side.append(el("h3", {}, "What Recant did"),
     el("ol", { className: "trace" }, ...view.trace.map((e) => el("li", {}, el("span", {}, e.agent), el("div", {}, e.say)))));
@@ -417,7 +418,7 @@ function holdBox(view) {
 
 $("complaint").value = EXAMPLES[0][1];
 $("examples").append(...EXAMPLES.slice(1).map(([title, text]) => {
-  const button = el("button", { type: "button" }, title);
+  const button = el("button", { type: "button" }, el("b", {}, title), el("span", {}, text));
   button.onclick = () => { $("complaint").value = text; fit(); $("finding").replaceChildren(); $("form").requestSubmit(); };
   return el("li", {}, button);
 }));
