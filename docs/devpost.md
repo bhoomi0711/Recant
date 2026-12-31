@@ -2,6 +2,8 @@
 
 **Tagline:** When an airline's AI wrongly refuses passengers, Recant finds them and pays them back. Once.
 
+**Try it:** [recant-rfo0.onrender.com](https://recant-rfo0.onrender.com). No sign-up. The free server sleeps, so the first visit can take a minute. **Code:** [github.com/bhoomi0711/Recant](https://github.com/bhoomi0711/Recant)
+
 ## Inspiration
 
 Europe's new flight compensation law entered into force on October 22, 2026, but it only applies to flights from October 23, 2027. In between, the old rules still govern. One new rule gives passengers nine months to claim. In Ireland they currently have six years.

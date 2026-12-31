@@ -5,6 +5,13 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /healthz
+    # A deploy ends every visitor's workspace, so changes that do not reach the image must not start one.
+    buildFilter:
+      ignoredPaths:
+        - "*.md"
+        - docs/**
+        - tests/**
+        - .github/**
     envVars:
       - key: GEMINI_API_KEY
         sync: false

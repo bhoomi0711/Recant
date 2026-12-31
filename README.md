@@ -4,7 +4,7 @@
 
 Europe's new flight compensation law entered into force on October 22, 2026, but it only applies to flights from October 23, 2027. An airline that loads its nine-month claim limit into an AI agent a year early starts refusing passengers who, in Ireland, still have six years. Correcting the rule does nothing for the people already refused, so Recant goes back over those decisions, replays each one under the law that applied to that flight, and pays what is owed exactly once.
 
-- **Live demo:** _link added at deployment_. The free server sleeps, so the first visit can take a minute.
+- **Live demo:** [recant-rfo0.onrender.com](https://recant-rfo0.onrender.com). The free server sleeps, so the first visit can take a minute.
 - **Video:** _link added after recording_
 
 Meridian Air, its passengers, their messages and all payments are invented. The law is real but simplified. This is a demonstration, not legal advice.
