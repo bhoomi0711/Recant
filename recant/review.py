@@ -11,7 +11,7 @@ from recant.provider.client import ProviderClient
 from recant.reading import Reading
 from recant.replay import Replayer
 from recant.settings import Limits
-from recant.store import Case, Step, Store
+from recant.store import Case, Incident, Step, Store
 
 
 class NothingToApprove(RuntimeError):
@@ -45,11 +45,15 @@ def _usable(reading: Reading, nights_matter: bool, receipts: Sequence[int]) -> t
     return Reading(Claim(claim.is_claim, meals, hotel, claim.hotel_nights), tuple(kept), reading.source, (), reading.saved), True
 
 
+def replayer_for(store: Store, incident: Incident) -> Replayer:
+    others = frozenset(i.fact for i in store.incidents() if i.id != incident.id)
+    return Replayer(incident, others, store.history(), store.law())
+
+
 def propose(store: Store, provider: ProviderClient, case: Case) -> tuple[Proposal, dict[str, object]]:
     """Recalculated from the database and the provider every time. Nothing comes from the browser."""
     incident = store.incident(case.incident_id)
-    others = frozenset(i.fact for i in store.incidents() if i.id != incident.id)
-    replayer = Replayer(incident, others, store.history(), store.law())
+    replayer = replayer_for(store, incident)
     file = store.file(case.booking, incident.started_at, incident.ended_at)
     readings: dict[int, Reading] = {}
     partial = False

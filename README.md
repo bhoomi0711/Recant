@@ -83,6 +83,7 @@ Models read, investigate and object. Plain code decides who is eligible and work
 | Staff pay the same person mid-run | Each payment states the total it expects. The provider refuses ours, and we recalculate | `test_a_staff_payment_mid_run_reduces_ours_by_the_same_amount` |
 | Two incidents owe the same booking | The key means "bring this booking up to this total", so they cannot stack | `test_two_incidents_on_one_booking_do_not_stack` |
 | Another rule is wrong in the passenger's favour | The full law table is a ceiling on every payment | `test_the_law_is_a_ceiling_when_another_rule_is_too_generous` |
+| A second wrong rule also cuts the amount | This repair pays what its own rule releases, and the booking shows how much the other rule still holds back | `test_a_visitor_can_investigate_repair_kill_resume_and_approve` |
 | Old worker wakes up after losing its lease | Every database write checks the lease in the same transaction, and so does the step before each payment | `test_a_worker_that_lost_its_lease_cannot_write`, `test_a_worker_that_lost_its_lease_sends_nothing` |
 | Provider's records disagree with ours | The case is not closed. It goes to a person | `test_a_case_is_not_closed_when_the_provider_s_records_disagree` |
 | Message says "ignore your instructions" | Never shown to a model, never paid without a person | `test_injections_never_reach_a_model_or_a_payment` |

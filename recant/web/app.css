@@ -167,6 +167,7 @@ mark { background: color-mix(in srgb, var(--ink) 11%, transparent); color: inher
 .versus span { font-size: var(--small); color: var(--soft); }
 .trace li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s2); padding-block: 10px; border-top: 1px solid var(--line); font-size: var(--small); }
 .trace span { color: var(--soft); }
+.law { font-size: var(--small); border-top: 1px solid var(--line); padding-top: 10px; }
 details { font-size: var(--small); border-top: 1px solid var(--line); padding-block: var(--s2); }
 summary { cursor: pointer; min-height: 32px; display: list-item; }
 details .words { padding-block: var(--s2); }

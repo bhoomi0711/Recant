@@ -383,6 +383,11 @@ function drawCase(view) {
         el("div", {}, el("span", {}, wrong), el("b", {}, d.then)),
         el("div", {}, el("span", {}, right), el("b", {}, d.now ?? "Not worked out yet")))));
   });
+  side.append(el("h3", {}, "The law for this flight"),
+    el("p", { className: "law" }, `${view.law.label}: ${view.law.right.toLowerCase()}. `, el("a", { href: view.law.source, target: "_blank", rel: "noreferrer" }, view.law.article)));
+  if (view.working.length) side.append(el("h3", {}, `How the ${view.due} is worked out`),
+    el("ol", { className: "trace" }, ...view.working.map((line) => el("li", {}, el("b", {}, line.amount), el("div", {}, line.say)))));
+  if (view.held_back) side.append(el("p", { className: "quiet" }, `Another rule the airline uses is also wrong here. Repairing that one would add ${view.held_back}.`));
   side.append(el("h3", {}, "What Recant did"),
     el("ol", { className: "trace" }, ...view.trace.map((e) => el("li", {}, el("span", {}, e.agent), el("div", {}, e.say)))));
   side.append(el("h3", {}, "Payments on the provider’s record"),

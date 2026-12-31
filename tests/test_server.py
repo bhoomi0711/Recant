@@ -31,6 +31,10 @@ def open_space(client: TestClient) -> str:
     return client.post("/api/workspaces", json={}).json()["id"]
 
 
+def cash(text: str) -> float:
+    return float(text.strip("€").replace(",", ""))
+
+
 def finish(client: TestClient, base: str) -> dict[str, Any]:
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
@@ -60,6 +64,16 @@ def test_a_visitor_can_investigate_repair_kill_resume_and_approve(client: TestCl
     assert view["tally"]["repeated"] == 0 and view["tally"]["payments"] > 3
     assert view["result"]["wrong_payments"] == view["result"]["missed"] == view["result"]["duplicate_payments"] == 0
 
+    # Every amount can be followed from the message, through the law for that flight, to the sum.
+    paid_refs = [ref for ref, square in zip(view["refs"], view["squares"], strict=True) if square == "r"]
+    explained = [case for ref in paid_refs if (case := client.get(f"{base}/cases/{ref}").json())["due"] != "€0"]
+    assert len(explained) > 40
+    for case in explained:
+        assert case["law"]["article"] == "Ireland’s Statute of Limitations 1957, section 11" and case["law"]["right"] == "6 years"
+        assert sum(cash(line["amount"]) for line in case["working"]) == cash(case["due"]), case
+    # Another rule is wrong as well. Its own repair pays the rest, and the page says how much that is.
+    assert any(case["held_back"] for case in explained) and not all(case["held_back"] for case in explained)
+
     held = [ref for ref, square in zip(view["refs"], view["squares"], strict=True) if square == "h"]
     offers = {ref: client.get(f"{base}/cases/{ref}").json()["hold"] for ref in held}
     ref = next(r for r, offer in offers.items() if offer["can_approve"] and offer["amount"])
@@ -69,7 +83,7 @@ def test_a_visitor_can_investigate_repair_kill_resume_and_approve(client: TestCl
     paid = client.get(f"{base}/cases/{ref}").json()
     assert sum(p["ours"] for p in paid["payments"]) == 1
     # Staff may have paid €50 in between, so it is the total that has to match, not our own payment.
-    assert sum(float(p["amount"].strip("€").replace(",", "")) for p in paid["payments"]) == float(offers[ref]["due"].strip("€").replace(",", ""))
+    assert sum(cash(p["amount"]) for p in paid["payments"]) == cash(offers[ref]["due"])
     assert client.post(f"{base}/cases/{ref}/approve").status_code == 409  # already decided
 
 
