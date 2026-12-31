@@ -154,7 +154,7 @@ def test_the_per_minute_limit_is_respected(tmp_path: Path) -> None:
     brain, slept, _ = make(tmp_path, lambda request: reply(GOOD), env=env)
     first, second = brain.read(MESSAGE), brain.read(MESSAGE + " ")
     assert 50 < brain.gateway.meter.take(providers(env)[0], "test", 40) <= 60
-    assert first and first.source == "gemini-3.8-flash"
+    assert first and first.source == "gemini-3.5-flash-lite"
     assert second and second.source == "openai/gpt-oss-120b"  # a minute is too long to wait, so the backup reads it
     assert slept == []
 
@@ -162,7 +162,7 @@ def test_the_per_minute_limit_is_respected(tmp_path: Path) -> None:
 def test_the_reviewer_is_never_the_model_that_read(tmp_path: Path) -> None:
     hosts: list[str] = []
     brain, _, _ = make(tmp_path, lambda request: hosts.append(request.url.host) or reply({"objection": False, "reason": ""}))
-    for source in ("gemini-3.8-flash", "openai/gpt-oss-120b"):
+    for source in ("gemini-3.5-flash-lite", "openai/gpt-oss-120b"):
         assert brain.object_to(MESSAGE, Reading(Claim(True), (), source), "x") == (False, "")
     assert ["groq" in host for host in hosts] == [True, False]
 
@@ -205,7 +205,7 @@ def _investigate(airline: Airline, tmp_path: Path, answer: dict[str, Any], sent:
 def test_the_model_investigates_with_tools_and_code_agrees(airline: Airline, tmp_path: Path) -> None:
     sent: list[dict[str, Any]] = []
     finding = _investigate(airline, tmp_path, RIGHT, sent)
-    assert finding["by"] == "gemini-3.8-flash" and finding["lookups"] == 1 and finding["right"] == "6 years"
+    assert finding["by"] == "gemini-3.5-flash-lite" and finding["lookups"] == 1 and finding["right"] == "6 years"
     returned = sent[1]["messages"][2]
     assert returned["tool_calls"] == [SIGNED]  # sent back exactly as received, signature included
     assert "New EU rule loaded" in sent[1]["messages"][3]["content"]

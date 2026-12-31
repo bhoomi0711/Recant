@@ -45,7 +45,7 @@ def providers(env: Mapping[str, str] = os.environ) -> tuple[Provider, Provider]:
     """The main provider and the backup, which also reviews what the main one reads."""
     return (
         Provider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                 env.get("GEMINI_MODEL") or "gemini-3.8-flash", env.get("GEMINI_API_KEY", "").strip(),
+                 env.get("GEMINI_MODEL") or "gemini-3.5-flash-lite", env.get("GEMINI_API_KEY", "").strip(),
                  int(env.get("GEMINI_PER_MINUTE") or 8), "America/Los_Angeles"),
         Provider("groq", "https://api.groq.com/openai/v1/chat/completions",
                  env.get("GROQ_MODEL") or "openai/gpt-oss-120b", env.get("GROQ_API_KEY", "").strip(),
