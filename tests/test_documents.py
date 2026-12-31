@@ -54,7 +54,7 @@ def test_readme_details() -> None:
     assert f"may use {limits.investigation_calls} calls and an incident {limits.incident_calls}" in text
     tests = "".join(path.read_text() for path in (ROOT / "tests").glob("test_*.py"))
     named = re.findall(r"`(test_\w+)`", text)
-    assert len(named) == 16 and all(f"def {test}(" in tests for test in named)
+    assert len(named) == 17 and all(f"def {test}(" in tests for test in named)
 
 
 def test_the_video_script_matches_the_demo_and_the_benchmark(tmp_path: Path) -> None:
